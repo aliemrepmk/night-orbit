@@ -1106,7 +1106,7 @@ the forest read clearly in every sensor at 60 FPS.
 - 🧪 **Tests:** volume bus math; sound-event mapping (each event triggers the right sound id). Audio output itself is checked manually.
 - ✅ **Done when:** playing with eyes closed, you can tell which weapon is firing and when shells land.
 
-### M10 — Polish, Balance & Performance (2–3 days) — Phases A–D done 2026-11-27; awaits the user's play test
+### M10 — Polish, Balance & Performance (2–3 days) — Phases A–E done 2026-11-27 (live on GitHub Pages); awaits the user's play test
 
 - Playtest sessions → tune numbers; performance pass (see §11); browser testing; deploy (GitHub Pages / Netlify / Vercel).
 - **A. Performance & robustness:** CPU ms in F1; measure the busiest moments; RENDER RESOLUTION

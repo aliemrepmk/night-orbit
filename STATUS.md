@@ -10,30 +10,32 @@ every session.
 
 ## 1. Where we are
 
-| Milestone                               | State                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| **M0** Project setup                    | ✅ Done                                                                   |
-| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)         |
-| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)    |
-| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                     |
-| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                     |
-| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                        |
-| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                        |
-| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed |
-| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed         |
-| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                      |
-| **M10** Polish, balance & performance   | 🟨 Phases A–D done (2026-11-27); **user play test pending (§3.0)**        |
-| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                          |
+| Milestone                               | State                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| **M0** Project setup                    | ✅ Done                                                                       |
+| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)             |
+| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)        |
+| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                         |
+| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                         |
+| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
+| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
+| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
+| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                            |
+| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                            |
+| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed     |
+| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed             |
+| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                          |
+| **M10** Polish, balance & performance   | 🟨 Phases A–E done, live on Pages (2026-11-27); **play test pending (§3.0a)** |
+| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                              |
 
-**Automated checks (last run):** `npm run check` all green (typecheck, lint, **690 tests in 83 files**, 3 balance
-tests skipped unless `npm run balance`). `npm run build` works (≈813 kB JS, 227 kB gzipped; fonts ≈30 kB woff2
-per page load, latin only). A GitHub Actions
-workflow (`.github/workflows/ci.yml`) runs check + build on every push to `main` (checked in a clean clone).
+**Automated checks (last run):** `npm run check` all green (typecheck, lint, **695 tests in 82 files**, plus 3
+balance tests skipped unless `npm run balance`). `npm run build` works (≈813 kB JS, 227 kB gzipped; fonts ≈30 kB
+woff2 per page load, latin only). GitHub Actions (`.github/workflows/ci.yml`) runs check + build on every push and
+PR, and deploys every green push to `main` to GitHub Pages.
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). Everything through the MIT licence is pushed (2026-11-27) and deployed. Only this status update is local. Commit-message rules are in `CLAUDE.md`.
+**Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
+
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). **Everything is pushed** (last pushed commit: the favicon, 2026-11-27) and deployed, except this handoff update if it is not pushed yet. The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -45,6 +47,25 @@ M5 checked by Claude in Chrome (enemies at house corners, convoy on the west roa
 M5 feel test passed (user, 2026-11-05). M5+ checked by Claude in Chrome (strip and circle previews, inbound
 callouts, rearm countdowns, gun-run lethality, bomb flash/shockwave/whiteout and jet streak; 60 FPS, GPU ~8 ms; §6).
 M6 and its feedback fixes checked by Claude in Chrome (zone tour in all sensors, no spawn camping, enemies cross on the bridge; §6).
+
+### Session 2026-11-27 in short (M9 sign-off → M10 → M10+ → live)
+
+- **M9** signed off (listen test). **M10 Phases A–E:** CPU ms in F1; RENDER RESOLUTION setting
+  (100/75/50 %); pause + audio suspend on focus loss / hidden tab; a headless **gunner bot** and
+  `npm run balance`; pace tuning (walk 3.0 m/s, shorter Kestrel timers; bot runs ~17 min); CI;
+  GitHub Pages deploy (relative `base: './'`). Details: §5 decisions 79–84, §6 rows dated 2026-11-27.
+- **M10+ mission-systems UI** (signed off): boot self test, console frame with keyboard soft keys,
+  five-paragraph briefing on a gridded map, HOLD status card + radio log, tabbed settings, controls
+  page, MISSION ABORTED incident report, AFTER-ACTION REPORT; fonts Chakra Petch + IBM Plex Mono
+  (bundled, OFL). A clickable mockup of it is a private design canvas:
+  https://claude.ai/artifact/XKJhqEoE8eVzDPT9TFRkqf (reference only; the game is the source of truth).
+- **Repo polish:** README with 8 screenshots (`docs/screenshots/`; the after-action report shot
+  uses scripted numbers), MIT `LICENSE` (Ali Emre Pamuk), favicon (`public/favicon.svg` + PNGs).
+- **Fixes along the way:** F1 line off the reticle; `[1] RESUME` no longer selects the 25 mm;
+  grid columns clipped on the briefing map; report grade label overflow; off-screen friendly
+  arrows clear of the HUD text (`CONFIG.hud.arrowInsets` / `arrowKeepOut`).
+- **Deploy incident:** the first CI runs never started ("account is locked due to a billing
+  issue"); the user fixed billing, Claude re-ran CI in Chrome, check + deploy passed.
 
 ---
 
@@ -575,17 +596,22 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M10 play test by the user** (§3.0a), then tune from the feedback (`npm run balance` after
-   any balance change). Open questions for the user: shorten the sawmill ending (it comes up
-   80 % of the time and is the longest phase), make `holdTheLine` more common, and/or add an
-   optional EASY difficulty for weaker players (the rookie bot rarely wins).
-2. **Deploy to GitHub Pages** (M10 Phase E): **live** at https://aliemrepmk.github.io/night-orbit/
-   since 2026-11-27. The first two CI runs never started (the GitHub account was locked for a billing
-   issue); after the user fixed billing, a re-run passed check (695 tests, 1 m 17 s) and deploy (11 s),
-   and the live site plays from boot to flight with no console errors. Every green push to `main`
-   redeploys (§5, "Deploy (M10)"). CI warns that its actions still target Node 20 (deprecated):
-   bump `actions/*` when newer majors are out.
-3. The README commit is local; the user pushes manually (each green push to `main` redeploys).
+1. **M10 play test by the user** (§3.0a) to sign M10 off: "the target duration is met, no critical
+   bugs, 60 FPS on a mid-range laptop, and it's fun". Tune from the feedback; run
+   `npm run balance` (e.g. `SEEDS=30`) after any balance change.
+2. **Open design questions for the user** (decide before tuning further):
+   - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
+     `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
+   - Make `holdTheLine` more common (shorter runs)?
+   - Add an optional EASY difficulty? The rookie bot wins only 4/30 (overrun in the vehicles phase,
+     or the gunship lost to missiles).
+3. **CI housekeeping:** GitHub warns the actions in `ci.yml` target Node 20 (deprecated; forced to
+   Node 24 for now). Bump `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact`
+   and `actions/deploy-pages` to their next majors once released (check the versions first).
+4. **Not yet tested by anyone:** Firefox and Safari, a trackpad, a narrow window (the screens'
+   columns should stack), a real mid-range laptop's FPS (use F1 and RENDER RESOLUTION).
+5. **Backlog after M10** (PLAN.md §14): endless survival mode, radio commands to Ridgeback, an FCO
+   target callout key; stretch ideas (civilians, checkpoints, voice-over, gamepad).
 
 ---
 
@@ -1044,6 +1070,10 @@ _(Fill in after testing.)_
 
 Start Claude Code in this folder and say something like:
 
-> "Read STATUS.md and PLAN.md. Let's continue (M10 / M10+ test feedback, then deploy)."
+> "Read STATUS.md and PLAN.md. Let's continue: M10 play-test feedback (and the open questions in §4)."
+
+The game is live at https://aliemrepmk.github.io/night-orbit/; every green push to `main`
+redeploys it. Work the usual way (CLAUDE.md, and §5 for decisions): implement, test in Chrome,
+one-line commits that each pass `npm run check`, update this file, and let the user push.
 
 `CLAUDE.md` already tells Claude to read these files and follow the testing rules.
