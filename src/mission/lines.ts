@@ -35,7 +35,9 @@ export type PoolId =
   // M11: answers to the player's orders (R) and the FCO's target callout (C)
   | 'orderHold'
   | 'orderMove'
-  | 'orderMoveWaiting';
+  | 'orderMoveWaiting'
+  // M11 Phase D: a villager killed by the player's fire
+  | 'civilianKilled';
 
 export interface Pool {
   readonly speaker: Speaker;
@@ -48,6 +50,16 @@ export interface Pool {
 export const POOLS: Readonly<Record<PoolId, Pool>> = {
   // M11 Phase B: Ridgeback answers the player's HOLD / MOVE (R), at warning priority so it isn't
   // stuck behind chatter. A 1 s cooldown only stops a mashed key from queueing a speech.
+  civilianKilled: {
+    speaker: 'FCO',
+    priority: 2,
+    cooldown: 2,
+    lines: [
+      'Lantern, that was a civilian. Check your fire.',
+      'Civilian down. No rifle on that one. Watch the streets.',
+      'That was a villager, Lantern. Positive ID before you shoot.',
+    ],
+  },
   orderHold: {
     speaker: 'RIDGEBACK',
     priority: 2,

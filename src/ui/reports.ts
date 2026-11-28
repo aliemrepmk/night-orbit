@@ -178,6 +178,8 @@ export const FAIL_TIPS: Readonly<Record<FailReason, string>> = {
   gunship_lost:
     'Kill triple-A first, and press X as soon as the missile warning sounds: late flares miss.',
   civilian_hit: 'Let the bus pass before you fire on the main road.',
+  civilian_casualties:
+    'Villagers carry no rifle and run for the doors when shells land. Check for a weapon before you fire in the streets, and give runners a moment to get inside.',
 };
 
 export function incidentReport(i: IncidentInput): IncidentReport {
@@ -261,6 +263,9 @@ export function afterAction(a: AfterActionInput): AfterAction {
       tone: b.damage > 0.5 ? 'warn' : 'plain',
     },
     { label: 'DANGER CLOSE', value: signed(-b.danger), tone: b.danger > 0.5 ? 'warn' : 'plain' },
+    ...(b.civilians > 0
+      ? [{ label: 'CIVILIAN CASUALTIES', value: signed(-b.civilians), tone: 'bad' as const }]
+      : []),
     { label: 'TIME OVER PAR', value: signed(-b.time), tone: b.time > 0.5 ? 'warn' : 'plain' },
     {
       label: 'ACCURACY',
@@ -326,6 +331,11 @@ export function afterAction(a: AfterActionInput): AfterAction {
         tone: s.dangerClose > 0 ? 'warn' : 'plain',
       },
       { label: 'HULL', value: `${Math.round(a.hull * 100)}%`, tone: healthTone(a.hull) },
+      {
+        label: 'CIVILIAN CASUALTIES',
+        value: String(s.civilians ?? 0),
+        tone: (s.civilians ?? 0) > 0 ? 'bad' : 'go',
+      },
       {
         label: 'TIME',
         value: `${formatDuration(s.seconds)}  (PAR ${formatDuration(par)})`,

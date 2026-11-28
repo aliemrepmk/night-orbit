@@ -65,7 +65,7 @@ describe('Explosions.detonate', () => {
     kind: 'infantry' | 'vehicle',
     position: Vector3,
     hp = 100,
-    side: 'enemy' | 'friendly' = 'enemy',
+    side: 'enemy' | 'friendly' | 'civilian' = 'enemy',
   ) {
     const t: Target & { hp: number } = {
       kind,
@@ -139,6 +139,25 @@ describe('Explosions.detonate', () => {
     r.bus.on('unitKilled', () => log.push('unitKilled'));
     return { ...r, friendly, ex, log };
   }
+
+  it('M11: a villager killed is reported once (not as a kill, no fail); the bus still fails', () => {
+    const r = rig();
+    const at = r.sensor.aim;
+    const villager = target('infantry', new Vector3(at.x + 2, 0, at.z), 100, 'civilian');
+    const ex = new Explosions(r.effects, r.sensor, r.sensorFx, r.bus, () => [villager]);
+    const log: string[] = [];
+    r.bus.on('civilianKilled', (e) => log.push(`civilian:${e.by}`));
+    r.bus.on('missionFailed', (e) => log.push(`failed:${e.reason}`));
+    r.bus.on('unitKilled', () => log.push('unitKilled'));
+    ex.detonate(at.clone(), WEAPONS['105'], true);
+    ex.detonate(at.clone(), WEAPONS['105'], true); // already dead: not counted again
+    expect(log).toEqual(['civilian:105']);
+
+    const bus = target('vehicle', new Vector3(at.x + 2, 0, at.z), 100000, 'civilian');
+    const ex2 = new Explosions(r.effects, r.sensor, r.sensorFx, r.bus, () => [bus]);
+    ex2.detonate(at.clone(), WEAPONS['25'], true);
+    expect(log).toContain('failed:civilian_hit');
+  });
 
   it('fails the mission with friendly_fire when the player kills a friendly', () => {
     const { sensor, friendly, ex, log } = friendlyRig(3);

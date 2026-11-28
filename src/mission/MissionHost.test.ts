@@ -270,3 +270,30 @@ describe('MissionHost: Kestrel 6 under fire (M7)', () => {
     expect(near).toContain(g.host.helicopter);
   });
 });
+
+describe('MissionHost: villagers (M11 Phase D)', () => {
+  it('the first two killed draw an FCO warning; the third fails the mission', () => {
+    const g = headlessGame();
+    g.host.start('village');
+    const said: string[] = [];
+    const say = g.host.radio.say.bind(g.host.radio);
+    g.host.radio.say = (speaker, text, priority) => {
+      said.push(text);
+      say(speaker, text, priority);
+    };
+    g.bus.emit('civilianKilled', { by: '105' });
+    g.bus.emit('civilianKilled', { by: '40' });
+    expect(g.failures).toEqual([]);
+    expect(g.stats.civilians).toBe(2);
+    expect(said.filter((l) => POOLS.civilianKilled.lines.includes(l)).length).toBeGreaterThan(0);
+    g.bus.emit('civilianKilled', { by: '25' });
+    expect(g.failures).toEqual(['civilian_casualties']);
+  });
+
+  it('villagers are out in the village during the mission', () => {
+    const g = headlessGame();
+    g.host.start('village');
+    step(g, 30);
+    expect(g.civilians.out).toBeGreaterThan(0);
+  });
+});

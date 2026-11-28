@@ -463,6 +463,8 @@ export const CONFIG = {
     damageMax: 40,
     perDangerClose: 4,
     dangerCloseMax: 20,
+    /** Points lost per civilian killed (M11 Phase D; the `civilians.failAt`-th fails the mission). */
+    perCivilian: 12,
     /** Accuracy (impacts that hurt an enemy / gun impacts) at which the bonus is zero. */
     accuracyPar: 0.3,
     accuracyScale: 50,
@@ -637,6 +639,31 @@ export const CONFIG = {
   },
 
   /** Black Pine Forest (M8+ Phase D): enemy fire at Ridgeback under the trees hits this much as often. */
+  /**
+   * Villagers (M11 Phase D): unarmed people walking between the village houses. They run for
+   * the nearest door when shells land or enemies close in, and come back out once it is quiet.
+   */
+  civilians: {
+    /** How many are out at most, and seconds between one stepping out. */
+    count: 12,
+    emergeEvery: 5,
+    walkSpeed: 1.3,
+    runSpeed: 4.2,
+    /** An impact this close (m), or an enemy this close, sends them running indoors. */
+    panicRadius: 90,
+    enemyRadius: 45,
+    /** Seconds a door stays shut after a scare near it. */
+    quietSeconds: 25,
+    /** Farthest walk between two doors (m). */
+    walkReach: 140,
+    /** Within this many meters of the door they go inside. */
+    doorReach: 1.5,
+    /** Seconds without getting closer to the door before they give up and go in where they are. */
+    stuckSeconds: 5,
+    /** The third civilian killed fails the mission (user's choice, 2026-11-28). */
+    failAt: 3,
+  },
+
   /** The FCO's target callout on `C` (M11 Phase C). */
   callout: {
     /** Only threats this close to Ridgeback (m) are called. */

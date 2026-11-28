@@ -13,6 +13,11 @@ export const HEAT = {
   chimney: 0.7,
   water: 0.02,
   soldier: 0.95,
+  /**
+   * Villagers (M11 Phase D): read dimmer than fighters (no body armor and weapon soaking up the
+   * heat of a fight, and it is the cue players can actually see at 1 km). Gameplay over physics.
+   */
+  civilian: 0.68,
   vehicleBody: 0.4,
   engine: 1.0,
   /** Tyres and tracks warm up from rolling. */

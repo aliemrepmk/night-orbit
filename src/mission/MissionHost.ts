@@ -1,3 +1,4 @@
+import type { Civilians } from '../units/Civilians';
 import { describePlace, landmarks } from './landmarks';
 import { INFANTRY } from '../units/unitDefs';
 import type { AirDefense } from '../combat/AirDefense';
@@ -36,6 +37,8 @@ export interface MissionHostDeps {
   readonly cfg?: MissionHostConfig;
   /** Enemy air defense (M8+ Phase E): `activateAA` and the air-defense radio calls. */
   readonly airDefense?: AirDefense;
+  /** Villagers (M11 Phase D): scared by impacts, walked every step. */
+  readonly civilians?: Civilians;
 }
 
 /**
@@ -57,6 +60,8 @@ export class MissionHost implements MissionWorld {
   private boarding = false;
   /** Bonus objectives achieved this run (M8+ Phase F), for the end screen and rating. */
   readonly bonuses: string[] = [];
+  /** Villagers killed by the player's fire (M11 Phase D). */
+  civiliansKilled = 0;
   /** A downed strike pilot to protect (M8+ Phase F), or null. */
   pilot: {
     readonly x: number;
@@ -104,6 +109,19 @@ export class MissionHost implements MissionWorld {
       if (e.danger) this.chatter.say('strikeDangerClose');
     });
     bus.on('impact', (e) => this.onImpact(e.pos.x, e.pos.z, e.weapon));
+    // Villagers (M11 Phase D): blasts send them indoors; each death is a warning, the
+    // `failAt`-th fails the mission.
+    bus.on('impact', (e) => d.civilians?.scare(e.pos.x, e.pos.z));
+    bus.on('enemyShell', (e) => d.civilians?.scare(e.x, e.z));
+    bus.on('civilianKilled', () => {
+      this.civiliansKilled++;
+      if (this.mission.status !== 'running') return;
+      if (this.civiliansKilled >= CONFIG.civilians.failAt) {
+        bus.emit('missionFailed', { reason: 'civilian_casualties' });
+      } else {
+        this.chatter.say('civilianKilled');
+      }
+    });
     bus.on('missionFailed', () => this.mission.fail());
     // Air defense (M8+ Phase E): the crew calls what is happening to the aircraft.
     bus.on('aaFiring', () => this.chatter.say('aaFiring'));
@@ -156,6 +174,7 @@ export class MissionHost implements MissionWorld {
       this.mission.setFlag('located');
     }
     this.mission.update(dt);
+    this.d.civilians?.update(dt);
     spawner.update(dt, units, aim);
     this.helicopter.update(dt);
     this.updateHelicopterDamage();

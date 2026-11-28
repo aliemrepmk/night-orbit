@@ -185,3 +185,14 @@ describe('soldier thermal signature', () => {
     expect(out[0]).toBe(first);
   });
 });
+
+describe('villagers (M11 Phase D)', () => {
+  it('carry no rifle and wear no military kit; arms hang by their sides', () => {
+    const parts = rig({ unarmed: true }).map((p) => p.part);
+    expect(parts).not.toContain('rifle');
+    expect(parts).not.toContain('carrier');
+    expect(parts).not.toContain('helmet');
+    expect(stanceFor({ ...base, unarmed: true }).shoulder).toBeLessThan(0.3);
+    expect(rig({}).map((p) => p.part)).toContain('rifle');
+  });
+});

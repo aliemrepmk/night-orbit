@@ -1,6 +1,8 @@
 /** `manpads`: a militia soldier with a shoulder-fired missile (M8+ Phase E). */
 /** `mortar`: a mortar crew member that stays put and shells Ridgeback (M8+ Phase F). */
-export type InfantryType = 'rifleman' | 'machineGunner' | 'ridgeback' | 'manpads' | 'mortar';
+/** `civilian`: an unarmed villager (M11 Phase D): no weapon, never fights. */
+export type InfantryType =
+  'rifleman' | 'machineGunner' | 'ridgeback' | 'manpads' | 'mortar' | 'civilian';
 
 /** Stats for one kind of soldier (PLAN.md §9 enemy table). These WILL be tuned in playtesting. */
 export interface InfantryDef {
@@ -37,4 +39,6 @@ export const INFANTRY: Readonly<Record<InfantryType, InfantryDef>> = {
     launcher: true,
   },
   mortar: { type: 'mortar', hp: 100, dps: 0, range: 0, speed: 0, burst: 0, mortar: true },
+  // Speed is set per step by `Civilians` (walking or running).
+  civilian: { type: 'civilian', hp: 100, dps: 0, range: 0, speed: 1.3, burst: 0 },
 };

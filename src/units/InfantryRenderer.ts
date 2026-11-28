@@ -112,7 +112,7 @@ export class InfantryRenderer {
   private readonly one = new Vector3(1, 1, 1);
   private readonly pose: Pose = { pitch: 0, yaw: 0, bob: 0 };
 
-  constructor(private readonly capacity = CONFIG.infantry.maxUnits) {
+  constructor(private readonly capacity = CONFIG.infantry.maxUnits + CONFIG.civilians.count) {
     const material = new ThermalMaterial({ source: 'instance', noise: 0.3 });
     for (const id of PARTS) {
       const cap = partCapacity(id, capacity);
@@ -139,6 +139,7 @@ export class InfantryRenderer {
       for (const f of units.friendlies) if (this.write(f, true, n)) n++;
     }
     for (const e of units.enemies) if (this.write(e, false, n)) n++;
+    for (const c of units.civilians) if (this.write(c, false, n)) n++;
     for (const p of this.parts.values()) {
       p.mesh.count = p.count;
       p.mesh.instanceMatrix.needsUpdate = true;
@@ -193,6 +194,7 @@ export class InfantryRenderer {
         crouched: u.crouched,
         sinceShot: u.sinceShot,
         friendly,
+        unarmed: u.side === 'civilian',
         id: u.id,
         lean: u.state === 'flung' || u.state === 'dead' ? 0 : pose.pitch,
       },

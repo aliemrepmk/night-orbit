@@ -8,7 +8,10 @@ import type { Ordnance } from '../gunship/weaponDefs';
 import type { SensorFX } from '../render/SensorFX';
 import { applyRadial, falloff, type Damageable } from './Damage';
 
-/** `civilian`: a protected vehicle (the bus, M8+ Phase F): hitting it fails the mission. */
+/**
+ * `civilian`: a protected vehicle (the bus, M8+ Phase F): hitting it fails the mission; or a
+ * villager (M11 Phase D): each one killed is reported (`civilianKilled`).
+ */
 export type Side = 'enemy' | 'friendly' | 'civilian';
 
 /** A damageable thing that also says what it is and whose side it's on. */
@@ -64,10 +67,13 @@ export class Explosions {
     let civilianHit = false;
     for (const hit of applyRadial(point, w, near)) {
       const t = hit.target as Target;
-      if (t.side === 'civilian') civilianHit = true;
-      else if (t.side !== 'friendly' && t.kind !== 'aircraft') enemiesHit++;
-      if (t.alive || t.side === 'civilian') continue;
-      if (t.kind === 'aircraft') aircraftKilled = true;
+      // The bus (a vehicle) fails the mission on any hit; villagers (M11) count when they die.
+      if (t.side === 'civilian' && t.kind === 'vehicle') civilianHit = true;
+      else if (t.side !== 'friendly' && t.side !== 'civilian' && t.kind !== 'aircraft')
+        enemiesHit++;
+      if (t.alive || (t.side === 'civilian' && t.kind === 'vehicle')) continue;
+      if (t.side === 'civilian') this.bus.emit('civilianKilled', { by: w.id });
+      else if (t.kind === 'aircraft') aircraftKilled = true;
       else if (t.side === 'friendly') friendlyKilled = true;
       else this.bus.emit('unitKilled', { kind: t.kind, by: w.id, aa: t.aa });
     }

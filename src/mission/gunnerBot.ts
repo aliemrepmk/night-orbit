@@ -178,6 +178,7 @@ export const UNIT_WEIGHT = {
   manpads: 3,
   mortar: 2.2,
   ridgeback: 0,
+  civilian: 0,
 };
 
 /**
@@ -562,6 +563,12 @@ export class GunnerSim {
     for (const v of this.g.vehicles.vehicles) {
       if (v.inUse && v.def.civilian && !far(v.position.x, v.position.z)) return false;
     }
+    // Villagers (M11 Phase D): no strike with one inside its blast (plus the margin).
+    for (const c of this.g.units.civilians) {
+      if (!c.alive) continue;
+      const d = footprintDistance(def, x, z, axis, c.position.x, c.position.z);
+      if (d < def.ordnance.blastRadius + STRIKE_MARGIN) return false;
+    }
     // The clinic: keep the whole footprint (plus its blast) clear of it.
     const reach =
       Math.hypot(def.stripLength / 2, def.stripWidth / 2) +
@@ -585,6 +592,9 @@ export class GunnerSim {
     for (const v of this.g.vehicles.vehicles) {
       if (v.inUse && v.def.civilian)
         best = Math.min(best, Math.hypot(v.position.x - x, v.position.z - z));
+    }
+    for (const c of this.g.units.civilians) {
+      if (c.alive) best = Math.min(best, Math.hypot(c.position.x - x, c.position.z - z));
     }
     return best;
   }

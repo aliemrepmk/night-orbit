@@ -147,7 +147,8 @@ export class Infantry implements Target {
 
   /** Warm while alive; bodies cool 0.95 → 0.35 over 60 s (PLAN.md §7.5). */
   get heat(): number {
-    return this.alive ? HEAT.soldier : coolingHeat(BODY_COOLING, this.sinceDeath);
+    if (this.alive) return this.side === 'civilian' ? HEAT.civilian : HEAT.soldier;
+    return coolingHeat(BODY_COOLING, this.sinceDeath);
   }
 
   takeDamage(amount: number, source: DamageSource, from: Vector3): void {

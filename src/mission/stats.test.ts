@@ -45,6 +45,7 @@ describe('MissionStats', () => {
       accuracy: 2 / 3,
       damageTaken: 42,
       dangerClose: 1,
+      civilians: 0,
       seconds: 600,
     });
   });
@@ -176,5 +177,23 @@ describe('end-screen text', () => {
     expect(rows[1][1]).toBe('31%  (37/120)');
     expect(rows[2][1]).toBe('13');
     expect(rows[4][1]).toBe('15:00');
+  });
+});
+
+describe('rating: villagers (M11 Phase D)', () => {
+  it('each villager killed costs perCivilian points', () => {
+    const base = {
+      kills: 10,
+      impacts: 0,
+      hits: 0,
+      accuracy: 0,
+      damageTaken: 0,
+      dangerClose: 0,
+      seconds: 600,
+    };
+    const clean = ratingBreakdown(base);
+    const two = ratingBreakdown({ ...base, civilians: 2 });
+    expect(two.civilians).toBe(2 * CONFIG.rating.perCivilian);
+    expect(clean.score - two.score).toBe(2 * CONFIG.rating.perCivilian);
   });
 });

@@ -91,6 +91,7 @@ export function applyCheckpoint(cp: Checkpoint, r: RunParts): void {
   for (const t of cp.timers) if (!m.timer(t.id)) m.timers.push({ ...t });
   for (const b of cp.bonuses) if (!r.host.bonuses.includes(b)) r.host.bonuses.push(b);
   r.stats.restore(cp.stats);
+  r.host.civiliansKilled = cp.stats.civilians; // the fail-at-3 count goes on from there
   r.air.setCooldown('gunrun', cp.cooldowns.gunrun);
   r.air.setCooldown('bomb', cp.cooldowns.bomb);
 }

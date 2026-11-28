@@ -85,6 +85,8 @@ export function failReasonText(reason: FailReason): string {
       return 'LANTERN 2-1 SHOT DOWN';
     case 'civilian_hit':
       return 'YOU FIRED ON THE CIVILIAN BUS';
+    case 'civilian_casualties':
+      return 'TOO MANY CIVILIAN CASUALTIES';
   }
 }
 

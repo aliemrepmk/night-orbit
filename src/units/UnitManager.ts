@@ -112,6 +112,8 @@ const CELL = 20;
 export class UnitManager {
   readonly enemies: Infantry[] = [];
   readonly friendlies: Infantry[] = [];
+  /** Villagers (M11 Phase D): created here, walked by `Civilians`. Unused slots are "indoors". */
+  readonly civilians: Infantry[] = [];
   readonly team: TeamHealth;
   readonly squad: Squad;
   readonly tracers: GroundTracer[] = [];
@@ -186,6 +188,24 @@ export class UnitManager {
   }
 
   /** Adds a non-infantry target (vehicle) that blasts and the grid should know about. */
+  /** A new villager slot (indoors until `Civilians` spawns it). */
+  addCivilian(): Infantry {
+    const c = new Infantry(
+      this.nextId++,
+      'civilian',
+      INFANTRY.civilian,
+      this.groundAt,
+      this.cfg.infantry,
+    );
+    this.civilians.push(c);
+    return c;
+  }
+
+  /** Walks a villager toward (x, z) with the soldiers' wall sliding and stream detour. */
+  steerCivilian(u: Infantry, x: number, z: number, speed: number): void {
+    this.moveToward(u, x, z, speed);
+  }
+
   addTarget(t: Target): void {
     this.others.push(t);
   }
@@ -373,6 +393,7 @@ export class UnitManager {
     for (const e of this.enemies) if (e.alive) this.updateEnemy(e, dt);
     if (!this.boarded) for (const f of this.friendlies) this.integrate(f, dt);
     for (const e of this.enemies) this.integrate(e, dt);
+    for (const c of this.civilians) this.integrate(c, dt);
     this.updateTracers(dt);
 
     this.team.update(dt);
@@ -387,6 +408,7 @@ export class UnitManager {
     if (!this.boarded) for (const f of this.friendlies) if (f.alive) this.grid.insert(f);
     for (const e of this.enemies) if (e.alive) this.grid.insert(e);
     for (const o of this.others) if (o.alive) this.grid.insert(o);
+    for (const c of this.civilians) if (c.alive) this.grid.insert(c);
   }
 
   /** Ridgeback member: keep its formation slot; while holding, shoot the nearest enemy. */

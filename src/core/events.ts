@@ -15,7 +15,9 @@ export type FailReason =
   /** AA and missiles destroyed the gunship (M8+ Phase E). */
   | 'gunship_lost'
   /** The player's fire hit the protected civilian bus (M8+ Phase F). */
-  | 'civilian_hit';
+  | 'civilian_hit'
+  /** The player's fire killed too many villagers (M11 Phase D). */
+  | 'civilian_casualties';
 
 /** Everything that can "happen" in the game (PLAN.md §6). Extend as systems are added. */
 export type GameEvents = {
@@ -24,6 +26,8 @@ export type GameEvents = {
   impact: { pos: Vector3; weapon: OrdnanceId; distanceToAim: number; enemiesHit: number };
   /** An enemy died; `by` is the gunship weapon, or `team` for Ridgeback's return fire. */
   unitKilled: { kind: 'infantry' | 'vehicle'; by: DamageSource; aa?: boolean };
+  /** A villager died in the player's fire (M11 Phase D). */
+  civilianKilled: { by: OrdnanceId };
   /** The player's fire killed a Ridgeback member (always followed by missionFailed). */
   friendlyKilledByPlayer: { weapon: OrdnanceId };
   /** An impact landed within the weapon's danger-close distance of a friendly who survived it. */

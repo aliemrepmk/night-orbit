@@ -41,7 +41,12 @@ export interface HudData {
     strikes: readonly { label: string; cooldownLeft: number; selected: boolean }[];
     inbound: readonly { callsign: string; eta: number }[];
     /** Footprint outline in CSS pixels while aiming a strike; `danger` = friendlies too close. */
-    preview: { points: readonly (readonly [number, number])[]; danger: boolean } | null;
+    preview: {
+      points: readonly (readonly [number, number])[];
+      danger: boolean;
+      /** Villagers inside the blast (M11 Phase D). */
+      civilians?: boolean;
+    } | null;
   };
   /** Mission (M7): objective line, radio subtitle, countdowns, and the clinic marker outline. */
   objective: string;
@@ -169,7 +174,13 @@ export class HUD {
     this.set(
       'alert',
       d.airAlert ||
-        (d.dangerClose ? 'DANGER CLOSE' : preview?.danger ? 'FRIENDLIES DANGER CLOSE' : ''),
+        (d.dangerClose
+          ? 'DANGER CLOSE'
+          : preview?.danger
+            ? 'FRIENDLIES DANGER CLOSE'
+            : preview?.civilians
+              ? 'CIVILIANS IN STRIKE AREA'
+              : ''),
     );
     this.set('hull', d.hull);
     this.set('flares', d.flares);
@@ -227,11 +238,12 @@ export class HUD {
   /** Draws (or hides) the strike footprint outline on the ground. */
   private setFootprint(p: HudData['air']['preview']): void {
     const points = p ? p.points.map(([x, y]) => `${x.toFixed(0)},${y.toFixed(0)}`).join(' ') : '';
-    const key = `${points}|${p?.danger ? 1 : 0}`;
+    const warn = p?.danger === true || p?.civilians === true;
+    const key = `${points}|${warn ? 1 : 0}`;
     if (this.cache.get('footprint') === key) return;
     this.cache.set('footprint', key);
     this.el.footprintShape.setAttribute('points', points);
-    this.el.footprint.classList.toggle('danger', p?.danger === true);
+    this.el.footprint.classList.toggle('danger', warn);
     this.el.footprint.classList.toggle('hidden', p === null);
   }
 

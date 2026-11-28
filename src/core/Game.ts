@@ -945,7 +945,7 @@ export class Game {
   /** Strike lines, inbound callouts and the footprint preview (projected to screen pixels). */
   private airReadout() {
     const a = this.air;
-    let preview: { points: [number, number][]; danger: boolean } | null = null;
+    let preview: { points: [number, number][]; danger: boolean; civilians: boolean } | null = null;
     if (a.mode !== null && this.flow.playing) {
       const def = STRIKES[a.mode];
       const aim = this.sensor.aim;
@@ -964,7 +964,14 @@ export class Game {
           footprintDistance(def, aim.x, aim.z, a.axis, f.position.x, f.position.z) <
             def.dangerClose,
       );
-      preview = { points, danger };
+      // M11 Phase D: villagers inside the blast (the strip or the circle) are flagged too.
+      const reach = def.ordnance.blastRadius;
+      const civilians = this.units.civilians.some(
+        (c) =>
+          c.alive &&
+          footprintDistance(def, aim.x, aim.z, a.axis, c.position.x, c.position.z) < reach,
+      );
+      preview = { points, danger, civilians };
     }
     return {
       strikes: STRIKE_ORDER.map((id) => ({

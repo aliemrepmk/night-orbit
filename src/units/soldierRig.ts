@@ -47,6 +47,8 @@ export interface RigInput {
   readonly sinceShot: number;
   /** Ridgeback (helmet, NVG, plate carrier) or militia (soft cap or bareheaded). */
   readonly friendly: boolean;
+  /** A villager (M11 Phase D): no rifle, arms swinging at the sides, no military kit. */
+  readonly unarmed?: boolean;
   /** Stable per soldier (kit variety). */
   readonly id: number;
   /** The whole-body forward lean from `infantryPose` (radians): the legs counter it so the feet
@@ -171,6 +173,14 @@ export function stanceFor(u: RigInput): Stance {
     s.rifleY = BODY.shoulderY - 0.05;
     s.rifleZ = 0.18 - RECOIL * Math.max(0, 1 - u.sinceShot / RECOIL_SECONDS);
   }
+  if (u.unarmed && u.state !== 'flung' && u.state !== 'dead') {
+    // A villager: arms down at the sides (a little out from the body), elbows almost straight.
+    // This is the silhouette that tells them apart from militia in thermal.
+    const run = u.state === 'fleeing' || u.state === 'moving';
+    s.shoulder = run ? 0.25 * Math.abs(Math.sin(u.walkPhase)) : 0.05;
+    s.elbow = run ? 0.5 : 0.15;
+    s.spread = 0.14;
+  }
   return s;
 }
 
@@ -200,8 +210,8 @@ const part = (id: PartId): PlacedPart => ({ part: id, x: 0, y: 0, z: 0, pitch: 0
 
 /**
  * Places every part for a soldier into `out` (reused between calls; returns how many are used).
- * The list order is fixed: torso, head, thigh L/R, shin L/R, upper arm L/R, forearm L/R, rifle,
- * then the kit parts the soldier wears.
+ * The list order is fixed: torso, head, thigh L/R, shin L/R, upper arm L/R, forearm L/R, rifle
+ * (not for a villager), then the kit parts the soldier wears.
  */
 export function rigSoldier(u: RigInput, out: PlacedPart[]): number {
   const s = stanceFor(u);
@@ -255,11 +265,13 @@ export function rigSoldier(u: RigInput, out: PlacedPart[]): number {
     p.x += side * Math.sin(s.spread) * (B.forearm / 2);
   }
 
-  const rifle = next('rifle');
-  rifle.x = -0.06; // carried slightly right of center (right-handed)
-  rifle.y = s.rifleY;
-  rifle.z = s.rifleZ + B.rifleLength / 2 - 0.25;
-  rifle.pitch = s.riflePitch;
+  if (!u.unarmed) {
+    const rifle = next('rifle');
+    rifle.x = -0.06; // carried slightly right of center (right-handed)
+    rifle.y = s.rifleY;
+    rifle.z = s.rifleZ + B.rifleLength / 2 - 0.25;
+    rifle.pitch = s.riflePitch;
+  }
 
   const kit = kitFor(u.friendly, u.id);
   if (kit.carrier) {

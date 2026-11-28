@@ -30,6 +30,7 @@ describe('checkpoint (M11 Phase A)', () => {
     a.airDefense.flares = 2;
     a.airDefense.gun('aa_ridge')!.hp = 0;
     a.stats.kills = 37;
+    a.stats.civilians = 1;
     a.stats.killsBy['105'] = 12;
     a.host.mission.setFlag('aaDown:aa_ridge');
     a.host.mission.timers.push({ id: 'kestrel', label: 'KESTREL 6', left: 42 });
@@ -51,6 +52,7 @@ describe('checkpoint (M11 Phase A)', () => {
     expect(b.airDefense.gun('aa_ridge')!.alive).toBe(false);
     expect(b.airDefense.gun('aa_village')!.alive).toBe(true);
     expect(b.stats.kills).toBe(37);
+    expect(b.host.civiliansKilled).toBe(1); // two more abort the mission, not three
     expect(b.stats.killsBy['105']).toBe(12);
     expect(b.host.mission.flags.has('aaDown:aa_ridge')).toBe(true);
     expect(b.host.mission.timer('kestrel')?.left).toBe(42);

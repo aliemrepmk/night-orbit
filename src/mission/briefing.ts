@@ -137,6 +137,10 @@ export function buildBriefing(map: MapData): Briefing {
             `Danger close: 40 mm ${w['40'].dangerClose} m · 105 mm ${w['105'].dangerClose} m · bomb ${bomb.dangerClose} m. The FCO will call it.`,
           ],
           ['! 4', 'Civilian vehicles are protected.'],
+          [
+            '! 5',
+            `Villagers are in the streets: no rifle, they run for doors under fire. Each one killed costs the rating; ${CONFIG.civilians.failAt} abort the mission.`,
+          ],
         ],
       },
     ],

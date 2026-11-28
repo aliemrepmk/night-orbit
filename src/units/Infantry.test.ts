@@ -95,3 +95,13 @@ describe('Infantry', () => {
     expect(u.heat).toBe(HEAT.soldier);
   });
 });
+
+describe('villager heat (M11 Phase D)', () => {
+  it('a living villager reads cooler than a fighter', () => {
+    const civ = new Infantry(1, 'civilian', INFANTRY.civilian, () => 0);
+    const mil = new Infantry(2, 'enemy', INFANTRY.rifleman, () => 0);
+    civ.spawn(INFANTRY.civilian, 0, 0);
+    mil.spawn(INFANTRY.rifleman, 0, 0);
+    expect(civ.heat).toBeLessThan(mil.heat - 0.2);
+  });
+});

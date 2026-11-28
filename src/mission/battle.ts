@@ -1,3 +1,4 @@
+import { Civilians, villageDoors } from '../units/Civilians';
 import { AirDefense, type AAShooter } from '../combat/AirDefense';
 import { CONFIG } from '../config';
 import { EventBus } from '../core/EventBus';
@@ -104,6 +105,8 @@ export function createBattle(w: StaticWorld, roll: TwistRoll = DEFAULT_ROLL) {
     const r = CONFIG.twists.mortarRadius;
     if (d < r) units.team.damage(CONFIG.twists.mortarDamage * (1 - d / r));
   };
+  // Villagers (M11 Phase D): walking between the village houses' doors.
+  const civilians = new Civilians(units, villageDoors(MAP.buildings), createRng(3030));
   const mission = buildMission(roll);
   const host = new MissionHost(mission, {
     map: MAP,
@@ -115,12 +118,26 @@ export function createBattle(w: StaticWorld, roll: TwistRoll = DEFAULT_ROLL) {
     protectedFootprints: w.footprints,
     rng: createRng(9090),
     airDefense,
+    civilians,
   });
   const stats = new MissionStats(bus);
   // The fuel depot's tanks: every impact near them hurts them (fresh each run).
   const depot = new Explosives(w.world.explosives);
   bus.on('impact', (e) => depot.hit(e.pos.x, e.pos.z, ORDNANCE[e.weapon]));
-  return { bus, units, vehicles, spawner, host, stats, ground, depot, airDefense, roll, mission };
+  return {
+    bus,
+    units,
+    vehicles,
+    spawner,
+    host,
+    stats,
+    ground,
+    depot,
+    airDefense,
+    civilians,
+    roll,
+    mission,
+  };
 }
 
 /** Live AA trucks as air-defense shooters (they fire once in place or on the move). */

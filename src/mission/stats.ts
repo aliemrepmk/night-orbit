@@ -15,6 +15,8 @@ export interface MissionSummary {
   /** Ridgeback health lost to enemy fire over the whole mission. */
   readonly damageTaken: number;
   readonly dangerClose: number;
+  /** Villagers killed by the player's fire (M11 Phase D); optional for older callers. */
+  readonly civilians?: number;
   /** Mission time in seconds. */
   readonly seconds: number;
   /** Bonus objectives achieved (M8+ Phase F: pilot rescued, HVT destroyed). */
@@ -43,6 +45,7 @@ export interface StatsSnapshot {
   readonly impacts: number;
   readonly hits: number;
   readonly dangerClose: number;
+  readonly civilians: number;
   readonly killsBy: Readonly<Record<OrdnanceId, number>>;
   readonly shots: Readonly<Record<WeaponId, number>>;
   readonly strikes: Readonly<Record<StrikeId, number>>;
@@ -53,6 +56,8 @@ export class MissionStats {
   impacts = 0;
   hits = 0;
   dangerClose = 0;
+  /** Villagers killed by the player's fire (M11 Phase D). */
+  civilians = 0;
   /** M10+ (after-action report): kills per gun and strike, rounds fired per gun, strikes called. */
   readonly killsBy: Record<OrdnanceId, number> = { '25': 0, '40': 0, '105': 0, gunrun: 0, bomb: 0 };
   readonly shots: Record<WeaponId, number> = { '25': 0, '40': 0, '105': 0 };
@@ -72,6 +77,7 @@ export class MissionStats {
       if (e.enemiesHit > 0) this.hits++;
     });
     bus.on('dangerClose', () => this.dangerClose++);
+    bus.on('civilianKilled', () => this.civilians++);
   }
 
   /** The counts so far, for a checkpoint (M11 Phase A). */
@@ -81,6 +87,7 @@ export class MissionStats {
       impacts: this.impacts,
       hits: this.hits,
       dangerClose: this.dangerClose,
+      civilians: this.civilians,
       killsBy: { ...this.killsBy },
       shots: { ...this.shots },
       strikes: { ...this.strikes },
@@ -92,6 +99,7 @@ export class MissionStats {
     this.impacts = s.impacts;
     this.hits = s.hits;
     this.dangerClose = s.dangerClose;
+    this.civilians = s.civilians;
     Object.assign(this.killsBy, s.killsBy);
     Object.assign(this.shots, s.shots);
     Object.assign(this.strikes, s.strikes);
@@ -106,6 +114,7 @@ export class MissionStats {
       accuracy: this.impacts > 0 ? this.hits / this.impacts : 0,
       damageTaken,
       dangerClose: this.dangerClose,
+      civilians: this.civilians,
       seconds,
     };
   }
@@ -119,6 +128,8 @@ export class MissionStats {
 export interface RatingBreakdown {
   readonly damage: number;
   readonly danger: number;
+  /** Points lost for villagers killed (M11 Phase D). */
+  readonly civilians: number;
   readonly time: number;
   readonly accuracy: number;
   readonly bonus: number;
@@ -141,8 +152,11 @@ export function ratingBreakdown(
   const late = Math.max(0, s.seconds - cfg.parSeconds) / 60;
   const time = Math.min(cfg.timeMax, late * cfg.perMinuteOver);
   const bonus = (s.bonuses?.length ?? 0) * CONFIG.twists.bonusPoints;
-  const score = Math.round(clamp(100 - damage - danger - time + accuracy + bonus, 0, 100));
-  return { damage, danger, time, accuracy, bonus, score };
+  const civilians = (s.civilians ?? 0) * cfg.perCivilian;
+  const score = Math.round(
+    clamp(100 - damage - danger - civilians - time + accuracy + bonus, 0, 100),
+  );
+  return { damage, danger, civilians, time, accuracy, bonus, score };
 }
 
 /** The score (0–100, rounded) and grade for a completed mission. */
