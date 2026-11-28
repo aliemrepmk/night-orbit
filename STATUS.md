@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-28_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -10,23 +10,23 @@ every session.
 
 ## 1. Where we are
 
-| Milestone                               | State                                                                         |
-| --------------------------------------- | ----------------------------------------------------------------------------- |
-| **M0** Project setup                    | ✅ Done                                                                       |
-| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)             |
-| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)        |
-| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                         |
-| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                         |
-| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
-| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
-| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                         |
-| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                            |
-| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                            |
-| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed     |
-| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed             |
-| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                          |
-| **M10** Polish, balance & performance   | 🟨 Phases A–E done, live on Pages (2026-11-27); **play test pending (§3.0a)** |
-| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                              |
+| Milestone                               | State                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| **M0** Project setup                    | ✅ Done                                                                   |
+| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)         |
+| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)    |
+| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                     |
+| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                     |
+| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
+| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
+| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
+| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                        |
+| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                        |
+| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed |
+| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed         |
+| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                      |
+| **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages         |
+| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                          |
 
 **Automated checks (last run):** `npm run check` all green (typecheck, lint, **695 tests in 82 files**, plus 3
 balance tests skipped unless `npm run balance`). `npm run build` works (≈813 kB JS, 227 kB gzipped; fonts ≈30 kB
@@ -35,7 +35,7 @@ PR, and deploys every green push to `main` to GitHub Pages.
 
 **Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). **Everything is pushed** (last pushed commit: the favicon, 2026-11-27) and deployed, except this handoff update if it is not pushed yet. The user pushes manually. Commit-message rules are in `CLAUDE.md`.
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). **The game is pushed and deployed** (last code commit: the favicon, 2026-11-27). The two docs commits after it (the 2026-11-27 handoff and the M10 sign-off) may not be pushed yet. The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -288,7 +288,7 @@ Run `npm run dev`:
 - [ ] The fonts (Chakra Petch headings, IBM Plex Mono everywhere else, the HUD too) read well.
 - [ ] Not tested by Claude: a narrow window (the columns should stack), Firefox / Safari.
 
-### 3.0a M10 play test (pending): "the target duration is met, no critical bugs, 60 FPS on a mid-range laptop, and it's fun"
+### 3.0a M10 play test (passed 2026-11-28): "the target duration is met, no critical bugs, 60 FPS on a mid-range laptop, and it's fun"
 
 Run `npm run dev` (add `?debug=1` for F1 stats) and play one or two full runs:
 
@@ -596,9 +596,8 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M10 play test by the user** (§3.0a) to sign M10 off: "the target duration is met, no critical
-   bugs, 60 FPS on a mid-range laptop, and it's fun". Tune from the feedback; run
-   `npm run balance` (e.g. `SEEDS=30`) after any balance change.
+1. **All milestones (M0–M10, M10+) are signed off.** The game is complete as planned; what follows
+   is optional. Run `npm run balance` (e.g. `SEEDS=30`) after any balance change.
 2. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
@@ -1065,12 +1064,13 @@ _(Fill in after testing.)_
 | 2026-11-27 | README screenshots (Claude, Chrome) | Captured boot, title, briefing, white-hot village, black-hot convoy, NV gun-run preview, HOLD and the after-action report | Fixed: the grade label OUTSTANDING ran into the rating panel's border. Seen, not fixed: an off-screen friendly arrow at the top edge ("RIDGEBACK 294 M") overlaps the top-right telemetry |
 | 2026-11-27 | Edge-arrow overlap fix (Claude, Chrome) | Village, Ridgeback off-screen to the top-right: the arrow now sits on the right edge below the telemetry, label clear; a climbing missile's arrow runs along the bottom edge (y 746) pointing down, label above the coordinates line | `edgeArrow` takes per-edge insets (`CONFIG.hud.arrowInsets`: top 108, bottom 56) and corner keep-out boxes (`arrowKeepOut`); regression tests |
 | 2026-11-27 | First deploy (Claude, Chrome) | CI runs 1–2: "job was not started because your account is locked due to a billing issue". After the user fixed billing, run 2 re-run: check ✅ (82 files, 695 tests), deploy ✅; https://aliemrepmk.github.io/night-orbit/ boots, briefs and flies, no console errors | Live. Node 20 deprecation warning on the actions noted |
+| 2026-11-28 | M10 play test (user) | "Play test seems good" | None; M10 signed off. Open design questions (§4) stay optional |
 
 ## 7. How to resume in a new session
 
 Start Claude Code in this folder and say something like:
 
-> "Read STATUS.md and PLAN.md. Let's continue: M10 play-test feedback (and the open questions in §4)."
+> "Read STATUS.md and PLAN.md. Every milestone is signed off; let's pick from the optional next steps in §4."
 
 The game is live at https://aliemrepmk.github.io/night-orbit/; every green push to `main`
 redeploys it. Work the usual way (CLAUDE.md, and §5 for decisions): implement, test in Chrome,
