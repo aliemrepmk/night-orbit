@@ -1272,7 +1272,69 @@ plus an ROE tab) on a lettered map grid (A–J × 1–6, 195 m squares); fonts *
 (boot, title, briefing, controls, hold, settings, aborted, after-action report); the build waits
 for the user's review of it.
 
-**Total estimate:** about 3–4 weeks of focused part-time work.
+### M11 — Mission depth & presentation (added 2026-11-28 from the backlog, ~6–8 days)
+
+**Goal:** five backlog items the user picked after M10 (§14), plus recorded voice-over. Decisions
+the user made (2026-11-28) are marked ⚑. Phases are built in this order; each is a commit series
+that passes `npm run check` and is checked in Chrome.
+
+- **A. Checkpoints.** ⚑ Saved automatically when a phase starts (fields, village, vehicles,
+  extraction; calibration is the start). A checkpoint holds the twist roll, Ridgeback's health
+  (members, wounded), the gunship's hull, engines, flares and ammo, the strike cooldowns, the
+  mission clock and the stats so far. On MISSION ABORTED a new soft key `[R] RETRY FROM <PHASE>`
+  restarts that phase from the checkpoint (`MissionHost.start(phase)` places the team, then the
+  checkpoint is applied). ⚑ **Each retry lowers the final grade one step** (A → B …, never below
+  D); the AAR shows `RETRIES 1 (−1 GRADE)`. Pure module `checkpoint.ts` (capture / apply / grade
+  step) with tests; a regression test that a retried run's grade is one step lower.
+- **B. Radio commands to Ridgeback.** ⚑ `R` toggles **HOLD / MOVE**. HOLD: the squad halts where
+  it is and its members take the nearest cover; MOVE: it resumes its route. Ridgeback answers on
+  the radio ("Holding." / "Moving."). Story waits still apply (a scripted hold can't be lifted
+  with MOVE; the key then gets "Negative, we wait for Kestrel."). HUD tag `RIDGEBACK: HOLDING`.
+  Logic in `Squad` (an `ordered` hold beside the scripted one) and a pure `teamOrders.ts`
+  (what an order does in each state) with tests.
+- **C. FCO target callout.** `C` asks the FCO for the **nearest threat to Ridgeback** (a vehicle
+  or AA site outranks infantry at the same range; `threatScore` from the gunner bot is reused). The
+  answer is a radio line with a clock direction from the team, a distance and the nearest
+  landmark ("Two troops, Ridgeback's four o'clock, 120 meters, by the mill."); the target blinks
+  in the feed for 3 s. "No threats near Ridgeback." when clear. 8 s cooldown. Pure
+  `callout.ts` (pick target, clock bearing, wording) with tests.
+- **D. Civilians in the village.** Unarmed people (a cooler, smaller signature, no weapon) walk
+  between houses on the village streets and the square, and run for doors when shooting starts.
+  They are never shown in the target markers. ⚑ Each civilian killed: an FCO warning on the
+  radio, `CIVILIAN CASUALTY` in the log and a rating penalty; **the third fails the mission**
+  (MISSION ABORTED, incident report "3 civilian casualties"). Counted in the AAR. Briefing ROE
+  gains a line. Count, routes and penalty in `config.ts`; logic in a pure `civilians.ts` + the
+  existing `Infantry` with a `civilian` kind; tests for fail-at-3, no targeting by the bot, and
+  that strike danger-close previews warn for civilians too.
+- **E. Kill cam (gun run and bomb).** ⚑ While a strike jet is in the air (from when it is drawn
+  until it flies off, `AirSupport.jets`, ~9 s), a **corner window** shows the jet's nose camera in
+  the same thermal mode as the feed, labelled `HAMMER 1-1 · GUN CAM` / `SABRE 2-2 · POD`. ⚑ **`V`
+  held swaps** it with the main view (aiming continues on the main sensor). The jet camera:
+  the gun-run jet looks down its strafing line; the bomb jet's targeting pod tracks the aim
+  point. Rendered by a second, smaller pass of the thermal pipeline into a 384×216 target
+  (render scale applies); costs measured in F1. Pure `killCam.ts` (when it is on, camera pose from
+  a `JetPass` and time) with tests.
+- **F. Recorded voice-over (ElevenLabs).** Every radio line becomes a pre-recorded clip, made
+  **offline** by a script (`npm run voice`), never at play time: the API key stays on the
+  developer's machine (`.env.local`, git-ignored) and never ships. One voice per speaker (FCO,
+  NAV, PILOT, RIDGEBACK, KESTREL), from ElevenLabs' stock or designed voices (no cloning of
+  real people). The script hashes each line's text + voice, so only new or changed lines are
+  generated; it writes `public/voice/<hash>.mp3` and a manifest. Lines with a `{place}` are
+  generated once per landmark; callouts with numbers (Phase C) are assembled from short clips or
+  stay text-only. The game plays the clip through the radio filter (band-pass + light
+  distortion) instead of the blip, preloads a phase's lines, and falls back to text + blip when
+  a clip is missing. A **VOICE** setting (on/off, volume). Licence: the user must hold an
+  ElevenLabs plan that allows commercial use if the game is ever monetised; the free tier needs
+  attribution (credit in the README). Pure `voiceManifest.ts` (line → clip key) with tests.
+  **Needs the user:** an ElevenLabs account and API key, and a pick of the five voices.
+
+🧪 **Tests:** each phase's pure module + regression tests; the gunner bot still wins (sharp
+≥ 28/30) with civilians on; the checkpoint grade step; manifest coverage (every line has a key).
+✅ **Done when:** the user's M11 play test passes: retrying from a checkpoint, ordering
+Ridgeback, asking for a callout, playing the village around civilians and watching both kill
+cams all work and feel right, and the radio speaks.
+
+**Total estimate:** about 3–4 weeks of focused part-time work. M11 adds about 6–8 days.
 
 ---
 
@@ -1359,13 +1421,12 @@ The architecture already supports it with little new code:
 - New scoring: survival time, kill-streak multipliers, a local high-score table (localStorage).
 - Optional rotating zones: the team relocates every N waves, moving the orbit focus.
 
-**Stretch ideas after that:** civilians (non-targets) in the village, checkpoints, recorded voice-over, gamepad support, a replay ("kill cam" from the feed).
+**Stretch ideas after that:** gamepad support, a full-run replay. (Civilians, checkpoints, voice-over and a strike kill cam moved into M11.)
 
 ### Backlog (agreed for later, not scheduled)
 
-- **Radio commands to Ridgeback:** keys to tell the team "hold" or "move" (M8 play test).
-- **Ask the FCO for a target callout:** e.g. "nearest threat to Ridgeback", answered on the
-  radio with a direction and landmark (M8 play test).
+- Radio commands to Ridgeback, the FCO target callout, civilians, checkpoints, the kill cam and
+  recorded voice-over moved into **M11** (2026-11-28).
 - (Enemy anti-aircraft fire and flares moved into M8+ Phase E.)
 
 ---
