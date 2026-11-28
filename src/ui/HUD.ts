@@ -32,6 +32,8 @@ export interface HudData {
   team: number;
   teamMax: number;
   underFire: boolean;
+  /** The player's HOLD order is in force (M11 Phase B). */
+  holding: boolean;
   /** An impact just landed danger close to a friendly. */
   dangerClose: boolean;
   /** Air support (PLAN.md §7.19): each strike's state, strikes inbound, and the aiming preview. */
@@ -158,7 +160,7 @@ export class HUD {
     this.set('pol', d.sensorMode);
     this.set('fov', `FOV ${d.fov.toFixed(1)}`);
     this.set('clock', clock(d.clock));
-    this.set('team', teamLine(d.team, d.teamMax, d.underFire));
+    this.set('team', teamLine(d.team, d.teamMax, d.underFire, d.holding));
     this.set('kestrel', d.kestrel);
     const preview = d.air.preview;
     this.set(

@@ -46,11 +46,12 @@ export function gunLine(g: GunReadout, selected: boolean): string {
 }
 
 /** Ridgeback's health line, e.g. `RIDGEBACK ▮▮▮▮▮▮▮▮▯▯  82%  UNDER FIRE` (PLAN.md §7.16). */
-export function teamLine(health: number, max: number, underFire: boolean): string {
+export function teamLine(health: number, max: number, underFire: boolean, holding = false): string {
   const f = Math.min(1, Math.max(0, health / max));
   // Round up so the bar never reads 0% while the team is still standing.
   const pct = String(Math.ceil(f * 100 - 1e-9)).padStart(3);
-  return `RIDGEBACK ${bar(f, 10)} ${pct}%${underFire ? '  UNDER FIRE' : ''}`;
+  const tags = `${holding ? '  HOLDING' : ''}${underFire ? '  UNDER FIRE' : ''}`;
+  return `RIDGEBACK ${bar(f, 10)} ${pct}%${tags}`;
 }
 
 /**

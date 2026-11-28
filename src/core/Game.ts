@@ -46,6 +46,7 @@ import {
 } from '../mission/twists';
 import { fogEnvelope } from '../render/thermalMath';
 import { shakeFor } from '../combat/Explosions';
+import { toggleHold } from '../units/teamOrders';
 import {
   applyCheckpoint,
   captureCheckpoint,
@@ -620,6 +621,13 @@ export class Game {
 
     // T: aim a strike (gun run → bomb → back to the guns). While aiming, the trigger calls the
     // strike on the marked ground point and the wheel turns the gun run's direction.
+    // R (M11 Phase B): order Ridgeback to HOLD, or to MOVE on again.
+    if (this.input.wasPressed('KeyR')) {
+      const sq = this.units.squad;
+      const o = toggleHold({ ordered: sq.ordered, scriptedHold: sq.arrived });
+      sq.ordered = o.ordered;
+      this.host.chatter.say(o.reply);
+    }
     if (this.input.wasPressed('KeyT')) {
       const before = this.air.mode;
       if (this.air.cycleMode() === 'gunrun' && before === null) {
@@ -808,6 +816,7 @@ export class Game {
       team: this.units.team.value,
       teamMax: this.units.team.max,
       underFire: this.units.team.underFire,
+      holding: this.units.squad.ordered,
       dangerClose: this.dangerCloseLeft > 0,
       air: this.airReadout(),
       objective: objectiveLine(this.host.mission.objective),

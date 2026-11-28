@@ -142,3 +142,29 @@ describe('Squad one-way walking (mission moveTeam / teamHold, M7)', () => {
     expect(s.anchor.x).toBeCloseTo(10);
   });
 });
+
+describe('Squad: the player HOLD order (M11 Phase B)', () => {
+  const route = [
+    { x: 0, z: 0 },
+    { x: 0, z: -20 },
+  ];
+  it('stops the walk where it stands, is not "arrived", and MOVE carries on', () => {
+    const s = new Squad(route, { speed: 2, holdTime: 5, spacing: 4 }, false);
+    s.walk(route);
+    for (let k = 0; k < 60; k++) s.update(1 / 60); // 2 m
+    s.ordered = true;
+    for (let k = 0; k < 600; k++) s.update(1 / 60);
+    expect(s.anchor.z).toBeCloseTo(-2, 1);
+    expect(s.moving).toBe(false);
+    expect(s.arrived).toBe(false); // a scripted "wait until arrived" keeps waiting
+    s.ordered = false;
+    for (let k = 0; k < 600; k++) s.update(1 / 60);
+    expect(s.arrived).toBe(true);
+  });
+  it('placing the squad (phase skip, checkpoint) clears the order', () => {
+    const s = new Squad(route, { speed: 2, holdTime: 5, spacing: 4 });
+    s.ordered = true;
+    s.placeAt(5, 5);
+    expect(s.ordered).toBe(false);
+  });
+});

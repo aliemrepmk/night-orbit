@@ -1287,7 +1287,7 @@ that passes `npm run check` and is checked in Chrome.
   D); the AAR shows `RETRIES 1 (−1 GRADE)`. Pure module `checkpoint.ts` (capture / apply / grade
   step) with tests; a regression test that a retried run's grade is one step lower.
 - **B. Radio commands to Ridgeback.** ⚑ `R` toggles **HOLD / MOVE**. HOLD: the squad halts where
-  it is and its members take the nearest cover; MOVE: it resumes its route. Ridgeback answers on
+  it is and fights back from there (no run to cover: built 2026-11-28); MOVE: it resumes its route. Ridgeback answers on
   the radio ("Holding." / "Moving."). Story waits still apply (a scripted hold can't be lifted
   with MOVE; the key then gets "Negative, we wait for Kestrel."). HUD tag `RIDGEBACK: HOLDING`.
   Logic in `Squad` (an `ordered` hold beside the scripted one) and a pure `teamOrders.ts`

@@ -69,6 +69,9 @@ describe('HUD weapon lines', () => {
 });
 
 describe('teamLine', () => {
+  it('M11: shows HOLDING while the player holds the team, before UNDER FIRE', () => {
+    expect(teamLine(100, 100, true, true)).toBe('RIDGEBACK ▮▮▮▮▮▮▮▮▮▮ 100%  HOLDING  UNDER FIRE');
+  });
   it('shows Ridgeback health as a 10-cell bar and a percentage', () => {
     expect(teamLine(100, 100, false)).toBe('RIDGEBACK ▮▮▮▮▮▮▮▮▮▮ 100%');
     expect(teamLine(82, 100, false)).toBe('RIDGEBACK ▮▮▮▮▮▮▮▮▯▯  82%');

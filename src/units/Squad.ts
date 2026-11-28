@@ -36,6 +36,8 @@ export class Squad {
   /** Facing in radians: forward is (sin h, cos h). */
   heading = 0;
   holdLeft = 0;
+  /** The player's HOLD order (M11 Phase B, `R`): the squad stays put until MOVE. */
+  ordered = false;
   /** Index of the waypoint being walked to. */
   private next = 1;
   private dir = 1;
@@ -57,7 +59,7 @@ export class Squad {
 
   /** True while walking between waypoints (false while holding at one, or stopped). */
   get moving(): boolean {
-    return !this.stopped && this.holdLeft <= 0;
+    return !this.stopped && !this.ordered && this.holdLeft <= 0;
   }
 
   /** Stopped at the end of a one-way route (or by `halt`). */
@@ -95,6 +97,7 @@ export class Squad {
   /** Puts the squad at (x, z), stopped (phase skips, `?phase=`). */
   placeAt(x: number, z: number): void {
     this.anchor.set(x, 0, z);
+    this.ordered = false;
     this.halt();
   }
 
@@ -104,7 +107,7 @@ export class Squad {
   }
 
   update(dt: number): void {
-    if (this.stopped) return;
+    if (this.stopped || this.ordered) return;
     if (this.holdLeft > 0) {
       this.holdLeft = Math.max(0, this.holdLeft - dt);
       return;
