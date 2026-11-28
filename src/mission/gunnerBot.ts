@@ -172,7 +172,13 @@ const STRIKE_CLUSTER: Record<StrikeId, number> = { gunrun: 4, bomb: 6 };
 /** Extra margin (m) the player keeps between friendlies and a strike's danger-close line. */
 const STRIKE_MARGIN = 15;
 const CLUSTER_RADIUS = 14;
-const UNIT_WEIGHT = { rifleman: 1, machineGunner: 1.4, manpads: 3, mortar: 2.2, ridgeback: 0 };
+export const UNIT_WEIGHT = {
+  rifleman: 1,
+  machineGunner: 1.4,
+  manpads: 3,
+  mortar: 2.2,
+  ridgeback: 0,
+};
 
 /**
  * One headless run with a bot gunner. Steps the same systems in the same order as

@@ -46,6 +46,9 @@ import {
 } from '../mission/twists';
 import { fogEnvelope } from '../render/thermalMath';
 import { shakeFor } from '../combat/Explosions';
+import { calloutLine, pickCallout, type CalloutContact } from '../mission/callout';
+import { UNIT_WEIGHT } from '../mission/gunnerBot';
+import { describePlace, landmarks } from '../mission/landmarks';
 import { toggleHold } from '../units/teamOrders';
 import {
   applyCheckpoint,
@@ -95,6 +98,14 @@ const BURN_SPOTS: readonly (readonly [number, number])[] = [
   [-0.45, 0.4],
   [0.1, -0.55],
 ];
+
+/** What the FCO calls each vehicle type (M11 Phase C). */
+const VEHICLE_NOUN: Readonly<Partial<Record<string, string>>> = {
+  truck: 'Truck',
+  technical: 'Technical',
+  apc: 'APC',
+  aaa: 'AA truck',
+};
 
 /**
  * Owns every system and runs them in a fixed order (see PLAN.md §6).
@@ -186,6 +197,11 @@ export class Game {
   private phaseLog: { id: string; at: number }[] = [];
   private teamLowest = 1;
   private comms: CommsLine[] = [];
+  /** M11 Phase C: seconds until `C` works again, and the called target blinking in the feed. */
+  private calloutCooldown = 0;
+  /** `onAir` false while the FCO's line waits its turn on the radio; the blink starts with it. */
+  private calloutMark: { at: Vector3; left: number; text: string; onAir: boolean } | null = null;
+  private readonly marks = landmarks(MAP);
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
   private checkpoint: {
     cp: Checkpoint;
@@ -264,6 +280,11 @@ export class Game {
     this.teamLowest = 1;
     this.comms = [];
     b.host.radio.onLine = (l) => {
+      const mark = this.calloutMark;
+      if (mark && !mark.onAir && l.text === mark.text) {
+        mark.onAir = true;
+        mark.left = CONFIG.callout.markSeconds;
+      }
       this.comms.push({ time: missionTime(this.missionClock), speaker: l.speaker, text: l.text });
       if (this.comms.length > CONFIG.ui.commsLines) this.comms.shift();
     };
@@ -288,6 +309,8 @@ export class Game {
     this.sensorMode = 'white';
     this.missionClock = 0;
     this.dangerCloseLeft = 0;
+    this.calloutCooldown = 0;
+    this.calloutMark = null;
     this.help = false;
     this.fogLeft = 0;
 
@@ -449,6 +472,8 @@ export class Game {
     const playing = this.flow.playing;
     this.gunship.update(dt);
     this.sensor.update(dt);
+    this.calloutCooldown = Math.max(0, this.calloutCooldown - dt);
+    if (this.calloutMark && (this.calloutMark.left -= dt) <= 0) this.calloutMark = null;
 
     // Weapons: clicks gathered this frame count once (on the first step); hold counts every step.
     const shots = this.weapons.update(
@@ -621,6 +646,8 @@ export class Game {
 
     // T: aim a strike (gun run → bomb → back to the guns). While aiming, the trigger calls the
     // strike on the marked ground point and the wheel turns the gun run's direction.
+    // C (M11 Phase C): ask the FCO for the biggest threat near Ridgeback.
+    if (this.input.wasPressed('KeyC') && this.calloutCooldown <= 0) this.callout();
     // R (M11 Phase B): order Ridgeback to HOLD, or to MOVE on again.
     if (this.input.wasPressed('KeyR')) {
       const sq = this.units.squad;
@@ -828,6 +855,7 @@ export class Game {
         .filter((t) => t.left > 0)
         .map((t) => timerLine(t.label, t.left)),
       clinicMark: this.host.clinicMarkLeft > 0 ? this.clinicOutline() : null,
+      calloutMark: this.calloutOutline(),
       debug: this.debug
         ? {
             fps: this.fps,
@@ -876,6 +904,7 @@ export class Game {
     add(this.teamPoint, 'RIDGEBACK');
     if (this.host.helicopter.alive) add(this.host.helicopter.position, 'KESTREL 6');
     for (const m of this.airDefense.inbound.slice(0, 1)) add(m.position, 'MISSILE');
+    if (this.calloutMark?.onAir) add(this.calloutMark.at, 'TARGET');
     const pilot = this.host.pilot;
     if (pilot && pilot.state === 'down') {
       this.pilotAt.set(pilot.x, this.terrain.heightAt(pilot.x, pilot.z) + 1, pilot.z);
@@ -1008,6 +1037,81 @@ export class Game {
     );
     this.go('fail');
     if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  /** The FCO's callout (M11 Phase C): pick, say it on the radio, and mark the target. */
+  private callout(): void {
+    const g = CONFIG.callout.groupRadius;
+    const enemies = this.units.enemies.filter((e) => e.alive);
+    const contacts: (CalloutContact & { at: Vector3 })[] = [];
+    for (const e of enemies) {
+      let cluster = 0;
+      for (const o of enemies)
+        if (Math.hypot(o.position.x - e.position.x, o.position.z - e.position.z) < g) cluster++;
+      const { x, z } = e.position;
+      contacts.push({
+        kind: 'infantry',
+        x,
+        z,
+        weight: UNIT_WEIGHT[e.def.type],
+        cluster,
+        at: e.position,
+      });
+    }
+    for (const v of this.vehicles.vehicles) {
+      if (!v.inUse || !v.alive || v.def.civilian) continue;
+      const { x, z } = v.position;
+      const noun = VEHICLE_NOUN[v.def.type] ?? 'Vehicle';
+      contacts.push({
+        kind: 'vehicle',
+        x,
+        z,
+        weight: v.def.antiAir ? 3 : 2,
+        cluster: 1,
+        noun,
+        at: v.position,
+      });
+    }
+    for (const a of this.airDefense.guns) {
+      if (!a.active || !a.alive) continue;
+      const { x, z } = a.position;
+      contacts.push({ kind: 'aa', x, z, weight: 3, cluster: 1, noun: 'AA gun', at: a.position });
+    }
+    const team = this.units.teamPosition;
+    const c = pickCallout(contacts, team, CONFIG.callout.radius);
+    const place = c ? describePlace(this.marks, c.x, c.z, team) : '';
+    const text = calloutLine(c, team, this.units.squad.heading, place);
+    // The blink waits for the line to go on air (see `newRun`'s `onLine`); a line that goes
+    // stale in the queue never airs, and its mark runs out after the warning wait.
+    this.calloutMark = c
+      ? {
+          at: c.at,
+          left: CONFIG.callout.markSeconds + CONFIG.radio.warningMaxWait,
+          text,
+          onAir: false,
+        }
+      : null;
+    this.host.radio.say('FCO', text, 2);
+    this.calloutCooldown = CONFIG.callout.cooldown;
+  }
+
+  /** A diamond around the called target in screen pixels, or null (off screen: an edge arrow). */
+  private calloutOutline(): [number, number][] | null {
+    const m = this.calloutMark;
+    if (!m?.onAir) return null;
+    const cam = this.sensor.camera;
+    if (this.viewSpace.copy(m.at).applyMatrix4(cam.matrixWorldInverse).z > 0) return null;
+    this.projected.copy(m.at).project(cam);
+    if (Math.abs(this.projected.x) > 1 || Math.abs(this.projected.y) > 1) return null;
+    const x = ((this.projected.x + 1) / 2) * window.innerWidth;
+    const y = ((1 - this.projected.y) / 2) * window.innerHeight;
+    const r = CONFIG.hud.calloutMarkPx;
+    return [
+      [x, y - r],
+      [x + r, y],
+      [x, y + r],
+      [x - r, y],
+    ];
   }
 
   private runParts(): RunParts {

@@ -48,6 +48,8 @@ export interface HudData {
   subtitle: string;
   timers: readonly string[];
   clinicMark: readonly (readonly [number, number])[] | null;
+  /** The FCO's called target (M11 Phase C): a blinking diamond, or null. */
+  calloutMark: readonly (readonly [number, number])[] | null;
   /** Off-screen friendly arrows (M8). */
   arrows: readonly FriendlyArrow[];
   /** The controls overlay (`H`, M8). */
@@ -117,6 +119,7 @@ export class HUD {
       </div>
       <svg class="footprint" data-k="footprint"><polygon data-k="footprintShape"/></svg>
       <svg class="clinic-mark hidden" data-k="clinic"><polygon data-k="clinicShape"/></svg>
+      <svg class="clinic-mark callout-mark hidden" data-k="callout"><polygon data-k="calloutShape"/></svg>
       <div class="hud-subtitle" data-k="subtitle"></div>
       <svg class="reticle" viewBox="-100 -100 200 200" data-k="reticle"></svg>
       <div class="hud-alert" data-k="alert"></div>
@@ -179,6 +182,7 @@ export class HUD {
     this.set('subtitle', d.subtitle);
     this.set('timers', d.timers.join('\n'));
     this.setPolygon('clinic', 'clinicShape', d.clinicMark);
+    this.setPolygon('callout', 'calloutShape', d.calloutMark);
     this.setFootprint(preview);
     this.set('weapons', WEAPON_ORDER.map((id) => gunLine(d.guns[id], id === d.weapon)).join('\n'));
 

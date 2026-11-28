@@ -27,6 +27,7 @@ export const CONTROL_GROUPS: readonly { title: string; rows: readonly ControlRow
     rows: [
       { keys: ['T'], action: 'Air support: gun run → bomb → off' },
       { keys: ['R'], action: 'Ridgeback: hold position / move on' },
+      { keys: ['C'], action: 'FCO: call the biggest threat near Ridgeback' },
       { keys: ['WHEEL'], action: 'Turn the gun run (while aiming it)' },
       { keys: ['LMB'], action: 'Call the strike on the marked point' },
       { keys: ['X'], action: 'Flares: decoy a missile (when you hear the warning)' },

@@ -432,6 +432,8 @@ export const CONFIG = {
   },
 
   hud: {
+    /** Half-size (px) of the diamond around the FCO's called target (M11 Phase C). */
+    calloutMarkPx: 22,
     /** How long "DANGER CLOSE" stays up after a close impact (seconds). */
     dangerCloseSeconds: 2.5,
     /**
@@ -635,6 +637,18 @@ export const CONFIG = {
   },
 
   /** Black Pine Forest (M8+ Phase D): enemy fire at Ridgeback under the trees hits this much as often. */
+  /** The FCO's target callout on `C` (M11 Phase C). */
+  callout: {
+    /** Only threats this close to Ridgeback (m) are called. */
+    radius: 450,
+    /** Seconds between callouts (a press during it is ignored). */
+    cooldown: 8,
+    /** Seconds the called target blinks in the feed. */
+    markSeconds: 3,
+    /** Soldiers within this many meters count as one group. */
+    groupRadius: 20,
+  },
+
   forest: {
     concealment: 0.55,
   },
