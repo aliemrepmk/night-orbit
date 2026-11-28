@@ -27,6 +27,7 @@ every session.
 | **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                      |
 | **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages         |
 | **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                          |
+| **M11** Mission depth & presentation    | 🟦 Planned 2026-11-28 (PLAN.md §10 M11, phases A–F); building next        |
 
 **Automated checks (last run):** `npm run check` all green (typecheck, lint, **695 tests in 82 files**, plus 3
 balance tests skipped unless `npm run balance`). `npm run build` works (≈813 kB JS, 227 kB gzipped; fonts ≈30 kB
@@ -596,8 +597,10 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **All milestones (M0–M10, M10+) are signed off.** The game is complete as planned; what follows
-   is optional. Run `npm run balance` (e.g. `SEEDS=30`) after any balance change.
+1. **M11** (PLAN.md §10): build phases A–F in order: checkpoints (retries cost one grade step),
+   Ridgeback HOLD/MOVE on `R`, FCO callout on `C`, village civilians (fail at 3), the strike kill
+   cam (corner window, `V` held swaps), ElevenLabs voice-over (offline script; needs the user's
+   account, API key in `.env.local`, and five voices). Run `npm run balance` after balance changes.
 2. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
