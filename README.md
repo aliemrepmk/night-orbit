@@ -26,6 +26,7 @@ code: no models, textures or audio files are loaded.
 - [Running it locally](#running-it-locally)
 - [How it is built](#how-it-is-built)
 - [Testing and balance](#testing-and-balance)
+- [Voice-over](#voice-over)
 - [Deployment](#deployment)
 - [Project documents](#project-documents)
 - [Credits](#credits)
@@ -47,13 +48,20 @@ lift them out. You keep them alive until it does.
   a downed pilot to protect, a fleeing militia commander, a civilian bus, a wounded operator, fog,
   a jammed gun, a missile-team ambush).
 - **Restraint is the challenge.** Hitting Ridgeback, the protected field clinic, the civilian bus or
-  the extraction helicopter ends the mission. Big guns become dangerous the closer the enemy gets.
+  the extraction helicopter ends the mission. Unarmed villagers walk the village streets and run
+  for their doors under fire: each one killed costs the rating, and the third aborts the mission.
+  Big guns become dangerous the closer the enemy gets.
+- **Command the fight.** Order Ridgeback to hold or move on, ask the fire-control officer for the
+  biggest threat near the team, and watch each air strike from the jet's own camera.
+- **Checkpoints.** Each phase start is saved. After MISSION ABORTED you can retry from it, at the
+  cost of one grade step per retry.
 - **Enemy air defense.** Triple-A guns and trucks damage your hull and can abort your air strikes;
   missile teams fire at you, and only well-timed flares save you.
 - **A real thermal sensor.** White-hot, black-hot and night vision, with grain, bloom, refocus blur,
   scanlines and a weapon-switch static burst. Bodies cool after death, wrecks burn, craters stay warm.
 - **Radio drama.** A fire-control officer, a navigator, the pilot, Ridgeback, Kestrel 6 and the
-  strike pilot talk you through the fight, with squelch, static and subtitles.
+  strike pilot talk you through the fight, with squelch, static and subtitles, and recorded voices
+  where clips have been generated (see [Voice-over](#voice-over)).
 - **Mission-systems screens.** The menus are the gunship's own computer: a power-on self test, a
   five-paragraph operation order on a gridded map, a HOLD status card when you pause, and an
   after-action report with a grade when you finish.
@@ -104,7 +112,17 @@ Each gun has its own zoom: the 25 mm looks closest, the 105 mm widest.
 | **Bomb**    | 18 s          | 90 s  | 100 m        | One enormous blast; kills anything                  |
 
 Press `T` to aim a strike (a footprint preview follows the crosshair), click to call it. Too much
-triple-A near the target and the pilot aborts.
+triple-A near the target and the pilot aborts. The preview warns when friendlies are danger close
+or villagers are inside the blast. While the jet is in the air, a **kill cam** in the corner shows
+its camera tracking the strike point; hold `V` to swap it with the main view.
+
+### Ridgeback and the FCO
+
+- `R` orders Ridgeback to **HOLD** where they are (they fight back from there) or to **MOVE** on.
+  The mission's own waits still apply.
+- `C` asks the FCO for the **biggest threat near Ridgeback**, called by clock direction, distance
+  and landmark ("Two troops, Ridgeback's 10 o'clock, 350 meters, north-west of the clinic."). The
+  target blinks in the feed.
 
 ### Staying alive
 
@@ -114,8 +132,9 @@ triple-A near the target and the pilot aborts.
 ### Rating
 
 Finishing gives a grade from **S** to **D**: points come off for damage to Ridgeback, danger-close
-shots and time over par (15:00), and go back on for accuracy and bonus objectives. The after-action
-report shows the whole breakdown.
+shots, civilian casualties and time over par (15:00), and go back on for accuracy and bonus
+objectives. Each checkpoint retry lowers the grade one step. The after-action report shows the
+whole breakdown.
 
 ---
 
@@ -129,6 +148,9 @@ report shows the whole breakdown.
 | `Q` / wheel | Cycle weapon                                                |
 | `F`         | Sensor: white-hot → black-hot → night vision                |
 | `T`         | Air support: gun run → bomb → off (wheel turns the gun run) |
+| `V` (hold)  | Kill cam full screen while a strike jet is in the air       |
+| `R`         | Ridgeback: hold position / move on                          |
+| `C`         | FCO: call the biggest threat near Ridgeback                 |
 | `X`         | Flares                                                      |
 | `H`         | Controls overlay                                            |
 | `Esc`       | HOLD (pause)                                                |
@@ -143,8 +165,8 @@ hold the **right** mouse button and drag to aim.
 ## Settings and performance
 
 **SETTINGS** has three pages: **CONTROLS** (mouse sensitivity, invert Y), **AUDIO** (master, effects,
-radio and engine volumes) and **DISPLAY** (render resolution, screen shake, subtitles). Settings
-are saved in the browser.
+radio and engine volumes, radio voices on/off) and **DISPLAY** (render resolution, screen shake,
+subtitles). Settings are saved in the browser.
 
 The game targets 60 FPS on a mid-range laptop. On a MacBook the busiest moments (56 enemies, all
 three guns firing) take about 2 ms of CPU and 9 ms of GPU per frame. On a slower GPU, set
@@ -214,14 +236,32 @@ src/
 
 ## Testing and balance
 
-- **About 690 automated tests** (Vitest) cover the logic, which lives in pure, DOM-free modules:
+- **About 740 automated tests** (Vitest) cover the logic, which lives in pure, DOM-free modules:
   sensor math, ballistics, damage falloff, AI decisions, the mission runner, the radio queue, the
   rating, and the screens' text. Every bug fix comes with a regression test.
 - **An auto-play test** plays the whole mission headless, through every twist, to MISSION COMPLETE.
 - **A balance bot** (`npm run balance`) flies the real gunship with human limits (reaction time,
   aim error, slew speed, target lead, flares, strikes) at three skill levels over many seeds, and
-  reports mission length, team damage, hull damage and failures. Over 30 seeds, a sharp player
-  always wins with an A; an average one wins 29 of 30 with a B.
+  reports mission length, team damage, hull damage and failures. Over 30 seeds (with villagers in
+  the streets), a sharp player always wins with an A; an average one wins 30 of 30 with a B.
+
+---
+
+## Voice-over
+
+Radio lines can be voiced with [ElevenLabs](https://elevenlabs.io/) text-to-speech. The clips are
+made **offline** and shipped as files; the game never calls the API and no key ships with it.
+
+1. Put one ElevenLabs voice id per speaker (FCO, NAV, PILOT, RIDGEBACK, KESTREL) in
+   [`voice.config.json`](voice.config.json). Model, output format and voice settings are there too.
+2. Put your API key in `.env.local` (git-ignored): `ELEVENLABS_API_KEY=...`.
+3. `npm run voice:dry` prints how many lines and characters would be recorded (about 230 lines,
+   9,700 characters); `npm run voice` records every line that has no clip yet into `public/voice/`
+   and writes its manifest. Edited lines get new clips; `VOICE_PRUNE=1 npm run voice` deletes clips
+   no line uses any more.
+
+Lines built during play (landmark callouts, the FCO's target callout) stay squelch and subtitle.
+Check ElevenLabs' current terms for your plan before you publish generated audio.
 
 ---
 
@@ -237,7 +277,7 @@ any URL path.
 ## Project documents
 
 - [`PLAN.md`](PLAN.md): the full design (setting, systems, the mission beat by beat, balance tables)
-  and the milestones M0–M10.
+  and the milestones M0–M11.
 - [`STATUS.md`](STATUS.md): where the project stands, what was tested and decided, and what comes next.
 
 ---
