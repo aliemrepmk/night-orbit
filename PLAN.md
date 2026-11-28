@@ -1272,11 +1272,18 @@ plus an ROE tab) on a lettered map grid (A–J × 1–6, 195 m squares); fonts *
 (boot, title, briefing, controls, hold, settings, aborted, after-action report); the build waits
 for the user's review of it.
 
-### M11 — Mission depth & presentation (added 2026-11-28 from the backlog, ~6–8 days)
+### M11 — Mission depth & presentation (added 2026-11-28 from the backlog) — Phases A–F code-complete 2026-11-28; awaits the user's play test
 
 **Goal:** five backlog items the user picked after M10 (§14), plus recorded voice-over. Decisions
 the user made (2026-11-28) are marked ⚑. Phases are built in this order; each is a commit series
 that passes `npm run check` and is checked in Chrome.
+
+- **As built (2026-11-28):** all six phases, with these differences from the text below. HOLD
+  stands and fights back (no run to cover). The callout's diamond starts blinking when the FCO's
+  line goes on air, not on the key press. Villagers also read **cooler** in thermal (heat 0.68 vs
+  0.95), because at 1 km the missing rifle alone can't be seen. The kill cam camera tracks the
+  strike point for both jets (gun run 16°, bomb pod 9°), so the run is in frame the whole pass.
+  Voice-over covers the 228 fixed lines; built lines stay text. Details: STATUS.md §5, 85–90.
 
 - **A. Checkpoints.** ⚑ Saved automatically when a phase starts (fields, village, vehicles,
   extraction; calibration is the start). A checkpoint holds the twist roll, Ridgeback's health

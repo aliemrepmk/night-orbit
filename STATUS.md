@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-28 (M11)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -10,33 +10,33 @@ every session.
 
 ## 1. Where we are
 
-| Milestone                               | State                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| **M0** Project setup                    | ✅ Done                                                                   |
-| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)         |
-| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)    |
-| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                     |
-| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                     |
-| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                     |
-| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                        |
-| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                        |
-| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed |
-| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed         |
-| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                      |
-| **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages         |
-| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                          |
-| **M11** Mission depth & presentation    | 🟦 Planned 2026-11-28 (PLAN.md §10 M11, phases A–F); building next        |
+| Milestone                               | State                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **M0** Project setup                    | ✅ Done                                                                                                             |
+| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)                                                   |
+| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)                                              |
+| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                                                               |
+| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                                                               |
+| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
+| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
+| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
+| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                                                                  |
+| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                                                                  |
+| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed                                           |
+| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed                                                   |
+| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                                                                |
+| **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                                   |
+| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                                    |
+| **M11** Mission depth & presentation    | 🟨 Phases A–F code-complete (2026-11-28); **play test pending (§3.0b)**; voice clips need the user’s ElevenLabs key |
 
-**Automated checks (last run):** `npm run check` all green (typecheck, lint, **695 tests in 82 files**, plus 3
-balance tests skipped unless `npm run balance`). `npm run build` works (≈813 kB JS, 227 kB gzipped; fonts ≈30 kB
+**Automated checks (last run):** `npm run check` all green (typecheck, lint, **744 tests in 89 files**, plus the
+balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈832 kB JS, 233 kB gzipped; fonts ≈30 kB
 woff2 per page load, latin only). GitHub Actions (`.github/workflows/ci.yml`) runs check + build on every push and
 PR, and deploys every green push to `main` to GitHub Pages.
 
 **Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). **The game is pushed and deployed** (last code commit: the favicon, 2026-11-27). The two docs commits after it (the 2026-11-27 handoff and the M10 sign-off) may not be pushed yet. The user pushes manually. Commit-message rules are in `CLAUDE.md`.
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (2026-11-28) is committed locally and not pushed yet** (with the 2026-11-27 handoff and M10 sign-off docs commits). The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -48,6 +48,24 @@ M5 checked by Claude in Chrome (enemies at house corners, convoy on the west roa
 M5 feel test passed (user, 2026-11-05). M5+ checked by Claude in Chrome (strip and circle previews, inbound
 callouts, rearm countdowns, gun-run lethality, bomb flash/shockwave/whiteout and jet streak; 60 FPS, GPU ~8 ms; §6).
 M6 and its feedback fixes checked by Claude in Chrome (zone tour in all sensors, no spawn camping, enemies cross on the bridge; §6).
+
+### Session 2026-11-28 in short (M10 sign-off → M11)
+
+- **M10** signed off ("play test seems good"). **M11** planned from the backlog with the user's
+  choices (PLAN.md §10 M11) and built, phases A–F, each checked in Chrome:
+  - **A. Checkpoints** (`mission/checkpoint.ts`): saved at each phase start; MISSION ABORTED offers
+    `[ENTER] RETRY FROM <PHASE> · −1 GRADE`; each retry lowers the final grade one step.
+  - **B. `R` HOLD / MOVE** (`units/teamOrders.ts`, `Squad.ordered`): Ridgeback answers on the radio;
+    HUD `RIDGEBACK … HOLDING`.
+  - **C. `C` FCO callout** (`mission/callout.ts`): biggest threat within 450 m of the team, by clock,
+    distance and landmark; an amber diamond blinks on it for 3 s once the line airs.
+  - **D. Villagers** (`units/Civilians.ts`): 12 unarmed, cooler-reading people walking between village
+    doors, running inside under fire; −12 points each, the third aborts the mission.
+  - **E. Kill cam** (`render/killCam.ts`, `Renderer` inset pass): the strike jet's camera in a
+    384×216 corner window while it is in the air; hold `V` to swap.
+  - **F. Voice-over** (`audio/voiceLines.ts`, `VoiceBank.ts`, `voiceGen.test.ts`): 228 lines can be
+    recorded offline with ElevenLabs (`npm run voice`); the game plays clips through a radio filter
+    and falls back to squelch + subtitle. No clips are recorded yet (needs the user's key and voices).
 
 ### Session 2026-11-27 in short (M9 sign-off → M10 → M10+ → live)
 
@@ -81,6 +99,9 @@ STATUS.md                  this file
 CLAUDE.md                  short instructions auto-loaded by Claude Code sessions
 index.html                 canvas, HUD root, screen root (starts on the boot screen)
 public/licenses/           M10+: the bundled fonts' SIL OFL licence texts (shipped in dist/)
+public/voice/              M11: recorded radio clips (`<voiceKey>.mp3`) + manifest.json (empty until `npm run voice`)
+voice.config.json          M11: ElevenLabs model, format, settings and one voice id per speaker (ids to fill in)
+.env.local                 (git-ignored, not in the repo) ELEVENLABS_API_KEY for `npm run voice`
 public/favicon.svg         the tab icon: the 105 mm reticle brackets (green) and crosshair on console black;
                            favicon-32.png and apple-touch-icon.png (180 px, square) rendered from it
 .github/workflows/ci.yml   M10: CI on every push / PR: npm ci, npm run check, npm run build
@@ -135,7 +156,11 @@ src/
     Infantry.ts (+test)    one soldier (either side): walk, damage, fling death, cooling; recyclable
     infantryPose.ts (+test) pure walk bob / lean / tumble / lying-flat pose
     TeamHealth.ts (+test)  Ridgeback shared health: damage, +1/s regen after 4 s quiet, overrun
-    Squad.ts (+test)       route following with holds, diamond formation slots, strobe blink timing
+    Squad.ts (+test)       route following with holds, diamond formation slots, strobe blink timing;
+                           M11: `ordered` = the player's HOLD
+    teamOrders.ts (+test)  M11: what `R` does (HOLD / MOVE) and which Ridgeback pool answers
+    Civilians.ts (+test)   M11: villagers: door to door, panic on impacts / nearby enemies, back out
+                           when quiet; slots live in `UnitManager.civilians`
     UnitManager.ts (+test) owns all soldiers + grid; runs EnemyBrain (cover, line of sight, panic,
                            morale), wall sliding, Ridgeback return fire, tracers, overrun → fail
     InfantryRenderer.ts    soldiers as jointed figures: one InstancedMesh per body part (11 calls)
@@ -199,6 +224,8 @@ src/
     gunnerBot.ts (+test)   M10: a headless player with human limits (reaction, aim error, slew, lead,
                            flares, strikes; skills sharp / average / rookie) on the real guns
     balance.test.ts        M10: `npm run balance`: the gunner bot over many seeds → length, damage
+    checkpoint.ts (+test)  M11: capture / apply a phase-start checkpoint; grade step per retry
+    callout.ts (+test)     M11: the FCO's `C` callout: pick the threat, clock bearing, wording
   debug/
     cheats.ts (+test)      dev cheats: G god, N skip phase, K kill all, [ ] time scale; ?phase=
     mapOverlay.ts (+test)  overlay shapes from MapData; placer format; F3 zone-tour order
@@ -214,12 +241,17 @@ src/
     SensorFX.ts (+test)    weapon-switch static burst + refocus blur envelopes
     GpuTimer.ts (+test)    GPU ms per frame via WebGL timer query (F1 stats)
     pixelRatio.ts (+test)  M10: render pixel ratio = min(screen, cap) × RENDER RESOLUTION setting
+    killCam.ts (+test)     M11: the strike jet's camera pose (tracks the strike point while the jet
+                           is drawn); `Renderer` draws it into the corner window
   audio/
     sounds.ts              synth sound definitions: noise + thump + click / rattle / tone layers (M9)
     mix.ts (+test)         M9: the buses (master → sfx, radio, ambience) and their gain math
     soundMap.ts (+test)    M9: which event plays which sound (pure), and the bus wiring
     AudioEngine.ts (+test) WebAudio player on the buses; silent no-op without WebAudio; engine drone, radio static
     engineDrone.ts (+test) M8+: drone mix per mode (off / on / muffled) and pitch + pan from the orbit
+    voiceLines.ts (+test)  M11: every fixed radio line (script under all twists, pools, host) + `voiceKey`
+    VoiceBank.ts (+test)   M11: the clip manifest, fetch + decode once, background preload
+    voiceGen.test.ts       M11: `npm run voice` / `voice:dry`: records missing clips with ElevenLabs
   ui/
     HUD.ts                 telemetry, reticles, gun status, team health, DANGER CLOSE, clock,
                            F1 stats (incl. KIA, live enemies EN, live vehicles VEH)
@@ -270,6 +302,23 @@ starts at that phase. F1 also shows the mission phase/step and active cheats.
 ---
 
 ## 3. Manual checklists
+
+### 3.0b M11 play test (pending): "retrying, ordering Ridgeback, the callout, the villagers and the kill cam all work and feel right"
+
+Play the live build or `npm run dev` (`?debug=1&phase=village` starts in the village):
+
+- [ ] Fail on purpose after the fields (e.g. hit Ridgeback in the village): MISSION ABORTED offers
+      `[ENTER] RETRY FROM PL 2 · VILLAGE · −1 GRADE`; the retry starts there with the hull, team
+      health and kills you had then. Finish: the report shows `CHECKPOINT RETRIES` and a lower grade.
+- [ ] `R` while Ridgeback walks: they stop, answer, the HUD says HOLDING; `R` again: they move on.
+- [ ] `C` in a fight: the FCO calls the biggest threat (clock from the team, meters, landmark) and
+      an amber diamond blinks on it. Is the clock direction easy to use?
+- [ ] Villagers: can you tell them from militia (dimmer, no rifle, walking door to door)? They run
+      inside when shells land. Killing one: FCO warning; the third aborts the mission.
+- [ ] Strike preview warns `CIVILIANS IN STRIKE AREA` when villagers are under it.
+- [ ] Kill cam: call a gun run and a bomb: the corner window shows the jet's view of the strike;
+      hold `V` to swap. FPS stays at 60 (F1)?
+- [ ] Voice-over (after `npm run voice`): lines play with a radio sound; RADIO VOICES OFF silences them.
 
 ### 3.0 M10+ UI test (passed 2026-11-27): "each screen looks like part of the aircraft's systems; the whole game can be started, paused, set up and restarted from the keyboard alone"
 
@@ -597,23 +646,24 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M11** (PLAN.md §10): build phases A–F in order: checkpoints (retries cost one grade step),
-   Ridgeback HOLD/MOVE on `R`, FCO callout on `C`, village civilians (fail at 3), the strike kill
-   cam (corner window, `V` held swaps), ElevenLabs voice-over (offline script; needs the user's
-   account, API key in `.env.local`, and five voices). Run `npm run balance` after balance changes.
-2. **Open design questions for the user** (decide before tuning further):
+1. **M11 play test by the user** (§3.0b) to sign M11 off. Tune from the feedback (villager
+   count / heat, callout radius, kill cam size are in `config.ts`).
+2. **Voice-over needs the user:** an ElevenLabs account, a key in `.env.local`, five voice ids in
+   `voice.config.json`, then `npm run voice:dry` (cost check: 228 lines, ~9.7k characters) and
+   `npm run voice`. Commit the clips in `public/voice/` so Pages serves them. Check ElevenLabs'
+   terms for the plan used (commercial use, attribution) before publishing.
+3. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
    - Make `holdTheLine` more common (shorter runs)?
    - Add an optional EASY difficulty? The rookie bot wins only 4/30 (overrun in the vehicles phase,
      or the gunship lost to missiles).
-3. **CI housekeeping:** GitHub warns the actions in `ci.yml` target Node 20 (deprecated; forced to
+4. **CI housekeeping:** GitHub warns the actions in `ci.yml` target Node 20 (deprecated; forced to
    Node 24 for now). Bump `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact`
    and `actions/deploy-pages` to their next majors once released (check the versions first).
-4. **Not yet tested by anyone:** Firefox and Safari, a trackpad, a narrow window (the screens'
+5. **Not yet tested by anyone:** Firefox and Safari, a trackpad, a narrow window (the screens'
    columns should stack), a real mid-range laptop's FPS (use F1 and RENDER RESOLUTION).
-5. **Backlog after M10** (PLAN.md §14): endless survival mode, radio commands to Ridgeback, an FCO
-   target callout key; stretch ideas (civilians, checkpoints, voice-over, gamepad).
+6. **Backlog** (PLAN.md §14): endless survival mode; stretch ideas (gamepad, a full-run replay).
 
 ---
 
@@ -994,6 +1044,30 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     lint, tests and build pass. Pull requests never deploy. `vite.config.ts` builds with `base: './'`
     (relative URLs), so the same build runs at `/night-orbit/`, at a root, or opened from a folder.
     Production builds keep `?debug=1` cheats/stats but not `window.nightOrbit`.
+85. **Checkpoints (M11 A).** Saved when each phase after calibration starts: team health and
+    damage taken, the wounded twist's scales, hull, flares, a lost engine, downed AA sites, spent
+    fuel tanks, flags, timers, bonuses, stats, strike cooldowns, the clock and the timeline. A retry
+    rebuilds the run on the same seed, starts that phase (its `onEnter` runs again), then applies
+    the checkpoint. RESTART SAME RUN and NEW RUN still restart from the top with no penalty.
+86. **Ridgeback orders (M11 B).** HOLD is the player's own hold beside the script's: the squad stands
+    and fights back (no run to cover). A held team is never "arrived", so scripted waits wait for it;
+    step timeouts still apply. MOVE cannot override a scripted wait ("we're waiting on the plan").
+87. **FCO callout (M11 C).** Picks with the gunner bot's `threatScore` within 450 m of the team; the
+    line is warning priority, so story lines can delay it: the diamond starts blinking when the
+    line airs, and a line that goes stale (10 s) never marks anything.
+88. **Villagers (M11 D).** 12 out at most, `side: 'civilian'`, `INFANTRY.civilian`, drawn without a
+    rifle or kit, and read cooler (heat 0.68 vs 0.95): at 1 km a person is a few pixels, so the
+    missing rifle alone can't be seen. They spawn at village house doors (`v_` houses), so they
+    exist all mission but only in the village. The bus still fails the mission on any hit. The
+    gunner bot treats villagers as protected; balance unchanged (sharp 30/30, average 30/30).
+89. **Kill cam (M11 E).** A second composer (no MSAA, no bloom) renders the same scene from a camera
+    8 m under the newest strike jet, tracking the strike point, into a 384×216 viewport (scissored)
+    bottom-right; about +30 draw calls while up, still 60 FPS on the MacBook. `V` held swaps the
+    cameras and hides the reticle and markers (they belong to the sensor view).
+90. **Voice-over (M11 F).** Clips are generated offline and shipped as files (`public/voice/`), never
+    at play time: no key in the client. Clip name = FNV-1a of `speaker|text`, so edits regenerate
+    only changed lines. Built lines (`{place}` landmark calls, the `C` callout) stay text + blip.
+    A clip longer than the text time keeps the line on air (`Radio.holdFor`); menus stop the voice.
 
 ---
 
@@ -1068,12 +1142,17 @@ _(Fill in after testing.)_
 | 2026-11-27 | Edge-arrow overlap fix (Claude, Chrome) | Village, Ridgeback off-screen to the top-right: the arrow now sits on the right edge below the telemetry, label clear; a climbing missile's arrow runs along the bottom edge (y 746) pointing down, label above the coordinates line | `edgeArrow` takes per-edge insets (`CONFIG.hud.arrowInsets`: top 108, bottom 56) and corner keep-out boxes (`arrowKeepOut`); regression tests |
 | 2026-11-27 | First deploy (Claude, Chrome) | CI runs 1–2: "job was not started because your account is locked due to a billing issue". After the user fixed billing, run 2 re-run: check ✅ (82 files, 695 tests), deploy ✅; https://aliemrepmk.github.io/night-orbit/ boots, briefs and flies, no console errors | Live. Node 20 deprecation warning on the actions noted |
 | 2026-11-28 | M10 play test (user) | "Play test seems good" | None; M10 signed off. Open design questions (§4) stay optional |
+| 2026-11-28 | M11 A checkpoints (Claude, Chrome) | Village start → fail → `[ENTER] RETRY FROM PL 2 · VILLAGE · −1 GRADE` → village start again, state as saved; skip to vehicles with hull 48 / 21 kills → fail → retry keeps them; complete → grade S → B with `CHECKPOINT RETRIES · 2` | None |
+| 2026-11-28 | M11 B / C orders and callout (Claude, Chrome) | `R` in the fields: team stopped (0 m in 3 s), HUD HOLDING, "Roger, we stop here."; `R`: moved 12 m in 4 s. `C` in the village: "Two troops, Ridgeback's 10 o'clock, 350 meters, north-west of the clinic." + amber diamond on the target | Fixed: the diamond expired while the line was still queued behind story lines (now starts on air) |
+| 2026-11-28 | M11 D villagers (Claude, Chrome + bot) | Villagers walk door to door in a quiet village and are all indoors once the village fight starts; at 25 mm a villager is a few pixels | Made villagers read cooler (0.68) so they can be told apart; balance: sharp 30/30, average 30/30 (was 29/30) |
+| 2026-11-28 | M11 E kill cam (Claude, Chrome) | Gun run: corner window HAMMER 1-1 · GUN CAM shows the strip of hits; bomb: SABRE 2-2 · POD; `V` held swaps (main = pod, corner = LANTERN 2-1 · SENSOR, reticle hidden); 60 FPS, GPU 7.5–7.7 ms, 84–93 calls | Arrows keep out of the window while it is up |
+| 2026-11-28 | M11 F voice playback (Claude, Chrome) | A temporary clip (macOS `say`, not committed) for the first FCO line: played through the radio filter (5.98 s), line held on air past its 5.67 s text time | No ElevenLabs clips yet (needs the user's key and voices) |
 
 ## 7. How to resume in a new session
 
 Start Claude Code in this folder and say something like:
 
-> "Read STATUS.md and PLAN.md. Every milestone is signed off; let's pick from the optional next steps in §4."
+> "Read STATUS.md and PLAN.md. Let's continue: M11 play-test feedback (§3.0b), and the voice-over (§4)."
 
 The game is live at https://aliemrepmk.github.io/night-orbit/; every green push to `main`
 redeploys it. Work the usual way (CLAUDE.md, and §5 for decisions): implement, test in Chrome,
