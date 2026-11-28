@@ -70,6 +70,16 @@ export class Explosives {
     }
   }
 
+  /** Tanks that have gone up (checkpoints, M11 Phase A). */
+  spent(): string[] {
+    return this.tanks.filter((t) => t.state !== 'intact').map((t) => t.def.id);
+  }
+
+  /** A checkpoint: these tanks have already burnt out (no fireball on a retry). */
+  burnOut(ids: readonly string[]): void {
+    for (const t of this.tanks) if (ids.includes(t.def.id)) t.state = 'burnt';
+  }
+
   stateOf(id: string): ExplosiveState | undefined {
     return this.tanks.find((t) => t.def.id === id)?.state;
   }

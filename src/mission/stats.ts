@@ -38,6 +38,16 @@ const GUNS = new Set<string>(WEAPON_ORDER);
  * hurt an enemy is a hit; air strikes don't count toward accuracy) and danger-close impacts.
  * Damage taken and time come from the caller when the summary is made.
  */
+export interface StatsSnapshot {
+  readonly kills: number;
+  readonly impacts: number;
+  readonly hits: number;
+  readonly dangerClose: number;
+  readonly killsBy: Readonly<Record<OrdnanceId, number>>;
+  readonly shots: Readonly<Record<WeaponId, number>>;
+  readonly strikes: Readonly<Record<StrikeId, number>>;
+}
+
 export class MissionStats {
   kills = 0;
   impacts = 0;
@@ -62,6 +72,29 @@ export class MissionStats {
       if (e.enemiesHit > 0) this.hits++;
     });
     bus.on('dangerClose', () => this.dangerClose++);
+  }
+
+  /** The counts so far, for a checkpoint (M11 Phase A). */
+  snapshot(): StatsSnapshot {
+    return {
+      kills: this.kills,
+      impacts: this.impacts,
+      hits: this.hits,
+      dangerClose: this.dangerClose,
+      killsBy: { ...this.killsBy },
+      shots: { ...this.shots },
+      strikes: { ...this.strikes },
+    };
+  }
+
+  restore(s: StatsSnapshot): void {
+    this.kills = s.kills;
+    this.impacts = s.impacts;
+    this.hits = s.hits;
+    this.dangerClose = s.dangerClose;
+    Object.assign(this.killsBy, s.killsBy);
+    Object.assign(this.shots, s.shots);
+    Object.assign(this.strikes, s.strikes);
   }
 
   summary(damageTaken: number, seconds: number, bonuses: readonly string[] = []): MissionSummary {

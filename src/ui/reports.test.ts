@@ -3,6 +3,7 @@ import { CONFIG } from '../config';
 import type { FailReason } from '../core/events';
 import { ratingBreakdown, rateMission, type MissionSummary } from '../mission/stats';
 import {
+  abortKeys,
   afterAction,
   cells,
   FAIL_TIPS,
@@ -137,6 +138,24 @@ describe('AFTER-ACTION REPORT (M10+)', () => {
     expect(a.breakdown.at(-1)?.label).toBe('BONUS · PILOT');
   });
 
+  it('M11: checkpoint retries show as a warning row before the bonus; none → no row', () => {
+    expect(a.breakdown.some((r) => r.label.startsWith('CHECKPOINT'))).toBe(false);
+    const r = afterAction({
+      summary,
+      rating: rateMission(summary),
+      breakdown: ratingBreakdown(summary),
+      killsBy: { '25': 0, '40': 0, '105': 0, gunrun: 0, bomb: 0 },
+      shots: { '25': 0, '40': 0, '105': 0 },
+      strikes: { gunrun: 0, bomb: 0 },
+      teamLowest: 1,
+      hull: 1,
+      retries: 2,
+    });
+    const row = r.breakdown.find((x) => x.label === 'CHECKPOINT RETRIES · 2');
+    expect(row).toEqual({ label: 'CHECKPOINT RETRIES · 2', value: '−2 GRADE', tone: 'warn' });
+    expect(r.breakdown.at(-1)?.label).toBe('BONUS · PILOT');
+  });
+
   it('bars kills per weapon against the best one; strikes are summed', () => {
     expect(a.weapons.map((w) => [w.label, w.kills])).toEqual([
       ['25 MM', 61],
@@ -179,5 +198,21 @@ describe('AFTER-ACTION REPORT (M10+)', () => {
       'DANGER CLOSE',
       'TIME',
     ]);
+  });
+});
+
+describe('abortKeys (M11 Phase A)', () => {
+  it('without a checkpoint: ENTER retries the same run', () => {
+    expect(abortKeys(null).map((k) => [k.cap, k.action])).toEqual([
+      ['ENTER', 'retry'],
+      ['2', 'again'],
+      ['ESC', 'quit'],
+    ]);
+  });
+  it('with one: ENTER retries from it and says what it costs; [1] restarts the run', () => {
+    const k = abortKeys('village');
+    expect(k[0]).toMatchObject({ cap: 'ENTER', action: 'checkpoint', tone: 'go' });
+    expect(k[0].label).toBe('RETRY FROM PL 2 · VILLAGE · −1 GRADE');
+    expect(k.map((x) => x.cap)).toEqual(['ENTER', '1', '2', 'ESC']);
   });
 });

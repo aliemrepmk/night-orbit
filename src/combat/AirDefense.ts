@@ -134,6 +134,21 @@ export class AirDefense {
     return this.engineOut;
   }
 
+  /**
+   * A checkpoint (M11 Phase A): put back the hull, flares and engine, and the sites already
+   * destroyed (dead and inactive, so no second `aaDestroyed`). Speed and jitter are the caller's.
+   */
+  restore(s: { hull: number; flares: number; engineOut: boolean; down: readonly string[] }): void {
+    this.hull = s.hull;
+    this.flares = s.flares;
+    this.engineOut = s.engineOut;
+    for (const g of this.guns) {
+      if (!s.down.includes(g.id)) continue;
+      g.hp = 0;
+      g.active = false;
+    }
+  }
+
   /** Every shooter firing right now (guns and trucks). */
   *shooters(): Generator<AAShooter> {
     for (const g of this.guns) if (g.firing) yield g;

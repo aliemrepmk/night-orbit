@@ -230,6 +230,8 @@ export interface AfterActionInput {
   /** Ridgeback's lowest health (0–1) and the hull at the end (0–1). */
   readonly teamLowest: number;
   readonly hull: number;
+  /** Checkpoint retries used (M11 Phase A); each lowered the grade one step. */
+  readonly retries?: number;
 }
 
 export interface AfterAction {
@@ -266,6 +268,14 @@ export function afterAction(a: AfterActionInput): AfterAction {
       tone: b.accuracy > 0.5 ? 'go' : b.accuracy < -0.5 ? 'warn' : 'plain',
     },
   ];
+  const retries = a.retries ?? 0;
+  if (retries > 0) {
+    breakdown.push({
+      label: `CHECKPOINT RETRIES · ${retries}`,
+      value: `−${retries} GRADE`,
+      tone: 'warn',
+    });
+  }
   if (b.bonus > 0) {
     const names = (s.bonuses ?? []).join(', ').toUpperCase();
     breakdown.push({ label: `BONUS · ${names}`, value: signed(b.bonus), tone: 'go' });
@@ -347,5 +357,31 @@ export function timeline(
       tone: 'plain' as Tone,
     })),
     { time: missionTime(end.at), text: end.text, tone: end.tone },
+  ];
+}
+
+/** The MISSION ABORTED soft keys (M11 Phase A): with a checkpoint, ENTER retries from it. */
+export type AbortAction = 'checkpoint' | 'retry' | 'again' | 'quit';
+
+export function abortKeys(
+  retryFrom: string | null,
+): { cap: string; label: string; action: AbortAction; tone?: 'go' }[] {
+  if (retryFrom === null) {
+    return [
+      { cap: 'ENTER', label: 'RETRY SAME RUN', action: 'retry', tone: 'go' },
+      { cap: '2', label: 'NEW RUN', action: 'again' },
+      { cap: 'ESC', label: 'TITLE', action: 'quit' },
+    ];
+  }
+  return [
+    {
+      cap: 'ENTER',
+      label: `RETRY FROM ${phaseName(retryFrom)} · −1 GRADE`,
+      action: 'checkpoint',
+      tone: 'go',
+    },
+    { cap: '1', label: 'RESTART SAME RUN', action: 'retry' },
+    { cap: '2', label: 'NEW RUN', action: 'again' },
+    { cap: 'ESC', label: 'TITLE', action: 'quit' },
   ];
 }

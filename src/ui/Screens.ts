@@ -4,6 +4,7 @@ import type { MapData } from '../world/mapTypes';
 import { BOOT_BARS, BOOT_LINES, bootLineText, bootState } from './bootSequence';
 import { briefingMap, briefingSvg, fitViewBoxText, type Box } from './briefingMap';
 import { CONTROL_GROUPS } from './controls';
+import { abortKeys } from './reports';
 import type { AfterAction, HoldStatus, IncidentReport, Row, TimelineEntry, Tone } from './reports';
 import type { Screen } from './screenFlow';
 import { stepValue, type Settings } from './settings';
@@ -29,6 +30,7 @@ export type ScreenButton =
   | 'controls'
   | 'back'
   | 'retry'
+  | 'checkpoint'
   | 'again'
   | 'quit';
 
@@ -73,11 +75,6 @@ const BAR_KEYS: Partial<Record<Screen, readonly Key[]>> = {
   ],
   settings: [{ cap: 'ESC', label: 'BACK', action: 'back' }],
   controls: [{ cap: 'ESC', label: 'BACK', action: 'back' }],
-  failed: [
-    { cap: 'ENTER', label: 'RETRY SAME RUN', action: 'retry', tone: 'go' },
-    { cap: '2', label: 'NEW RUN', action: 'again' },
-    { cap: 'ESC', label: 'TITLE', action: 'quit' },
-  ],
   complete: [
     { cap: 'ENTER', label: 'NEW RUN', action: 'again', tone: 'go' },
     { cap: '2', label: 'REPLAY SAME RUN', action: 'retry' },
@@ -159,6 +156,8 @@ export class Screens {
   private settingsTab = 0;
   private settingsRow = 0;
   private confirming: 'restart' | 'quit' | null = null;
+  /** The checkpoint MISSION ABORTED offers to retry from (a phase id), or null. */
+  private retryFrom: string | null = null;
   private bootStart = 0;
   private bootDone = false;
   private missionSeconds: number | null = null;
@@ -287,7 +286,9 @@ export class Screens {
     record: readonly Row[],
     events: readonly string[],
     seed: string,
+    retryFrom: string | null = null,
   ): void {
+    this.retryFrom = retryFrom;
     this.text('abortTitle', r.title);
     this.el('abortRows').innerHTML = rowsHtml(r.rows);
     this.text('abortTip', r.tip);
@@ -508,7 +509,7 @@ export class Screens {
     this.el('sysDot').className = `tone-${f.sysTone}`;
     this.text('sysText', this.state === 'boot' && this.bootDone ? 'NOMINAL' : f.sys);
     if (this.state === 'boot' && this.bootDone) this.el('sysDot').className = 'tone-go';
-    const keys = this.confirming ? [] : (BAR_KEYS[this.state] ?? []);
+    const keys = this.confirming ? [] : this.barKeys();
     this.el('barKeys').innerHTML = keys.map((k) => keyButton(k, 'small')).join('');
     this.text(
       'barNote',
@@ -665,10 +666,16 @@ export class Screens {
 
   // ---------------------------------------------------------------- input
 
+  /** The bottom bar's keys (MISSION ABORTED depends on whether a checkpoint is offered). */
+  private barKeys(): readonly Key[] {
+    if (this.state === 'failed') return abortKeys(this.retryFrom);
+    return BAR_KEYS[this.state] ?? [];
+  }
+
   /** The keys the current screen answers to. */
   private keys(): readonly Key[] {
     if (this.confirming) return CONFIRM_KEYS;
-    const keys = [...(MENU_KEYS[this.state] ?? []), ...(BAR_KEYS[this.state] ?? [])];
+    const keys = [...(MENU_KEYS[this.state] ?? []), ...this.barKeys()];
     if (this.state === 'boot' && this.bootDone)
       keys.push({ cap: 'ENTER', label: 'CONTINUE', action: 'continue', tone: 'go' });
     return keys;

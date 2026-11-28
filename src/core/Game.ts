@@ -46,6 +46,14 @@ import {
 } from '../mission/twists';
 import { fogEnvelope } from '../render/thermalMath';
 import { shakeFor } from '../combat/Explosions';
+import {
+  applyCheckpoint,
+  captureCheckpoint,
+  gradeAfterRetries,
+  offersRetry,
+  type Checkpoint,
+  type RunParts,
+} from '../mission/checkpoint';
 import { rateMission, ratingBreakdown, type MissionStats } from '../mission/stats';
 import { briefingMap, gridRef, type MapGrid } from '../ui/briefingMap';
 import {
@@ -177,6 +185,14 @@ export class Game {
   private phaseLog: { id: string; at: number }[] = [];
   private teamLowest = 1;
   private comms: CommsLine[] = [];
+  /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
+  private checkpoint: {
+    cp: Checkpoint;
+    phaseLog: { id: string; at: number }[];
+    teamLowest: number;
+  } | null = null;
+  /** Checkpoint retries this attempt; each lowers the final grade one step. */
+  private retries = 0;
   /** The briefing map's grid, for grid references on the incident report. */
   private readonly grid: MapGrid = briefingMap(MAP).grid;
   /** Smoothed CPU time of one frame (simulation + render submission + HUD), ms, for F1 (M10). */
@@ -225,8 +241,12 @@ export class Game {
    * Starts a fresh run on the same world: new bus, soldiers, vehicles, mission, guns and stats
    * (seeded the same way every time), effects cleared, and the orbit back over the OP.
    */
-  private newRun(newSeed = true): void {
+  private newRun(newSeed = true, startAt?: string): void {
     this.effects.clear();
+    if (!startAt) {
+      this.checkpoint = null; // a fresh attempt: no checkpoint yet, no retries used
+      this.retries = 0;
+    }
     // Every new run gets a new seed (its twists); a restart / retry replays the same one.
     if (newSeed) this.seed = this.nextSeed ?? Math.floor(Math.random() * 1e6);
     this.nextSeed = null;
@@ -306,12 +326,13 @@ export class Game {
 
     // `?phase=village` starts at a phase (dev builds or ?debug=1).
     this.host.start(
-      cheats
-        ? phaseFromUrl(
-            location.search,
-            b.mission.phases.map((p) => p.id),
-          )
-        : undefined,
+      startAt ??
+        (cheats
+          ? phaseFromUrl(
+              location.search,
+              b.mission.phases.map((p) => p.id),
+            )
+          : undefined),
     );
     const t = this.units.teamPosition;
     this.gunship.reset(t.x, t.z);
@@ -332,6 +353,12 @@ export class Game {
       case 'resume':
         this.screens.setLockHint('');
         this.input.requestLock(); // aiming starts play (`lockGained`)
+        break;
+      case 'checkpoint':
+        if (this.checkpoint) this.retryFromCheckpoint(this.checkpoint);
+        this.go('restart');
+        this.screens.setLockHint('');
+        this.input.requestLock();
         break;
       case 'restart':
       case 'retry':
@@ -727,7 +754,8 @@ export class Game {
     const st = this.stats;
     const report = afterAction({
       summary: s,
-      rating: rateMission(s),
+      rating: gradeAfterRetries(rateMission(s), this.retries),
+      retries: this.retries,
       breakdown: ratingBreakdown(s),
       killsBy: st.killsBy,
       shots: st.shots,
@@ -961,9 +989,47 @@ export class Game {
       team: this.units.team.value / this.units.team.max,
       lastCall: last ? { speaker: last.speaker, text: last.text } : null,
     });
-    this.screens.setFailed(report, recordRows(s), this.events(), String(this.seed));
+    const cp = this.checkpoint?.cp ?? null;
+    this.screens.setFailed(
+      report,
+      recordRows(s),
+      this.events(),
+      String(this.seed),
+      offersRetry(cp) ? cp.phase : null,
+    );
     this.go('fail');
     if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  private runParts(): RunParts {
+    return {
+      units: this.units,
+      airDefense: this.airDefense,
+      host: this.host,
+      stats: this.stats,
+      air: this.air,
+      depot: this.depot,
+    };
+  }
+
+  /**
+   * M11 Phase A: rebuild the run on the same seed, start the checkpoint's phase, and put back
+   * what the run had then (health, hull, engine, flares, downed AA, stats, clock, timeline).
+   */
+  private retryFromCheckpoint(saved: NonNullable<Game['checkpoint']>): void {
+    const retries = this.retries + 1;
+    this.newRun(false, saved.cp.phase);
+    applyCheckpoint(saved.cp, this.runParts());
+    if (saved.cp.engineOut) {
+      this.gunship.speedScale = CONFIG.airDefense.engineOutSpeed;
+      this.sensor.jitterScale = CONFIG.airDefense.engineOutJitter;
+      this.audio.setEnginesRunning(3);
+    }
+    this.missionClock = saved.cp.clock;
+    this.phaseLog = [...saved.phaseLog];
+    this.teamLowest = saved.teamLowest;
+    this.checkpoint = saved;
+    this.retries = retries;
   }
 
   /** The run's events for the end screens (M8+ Phase F). */
@@ -974,8 +1040,14 @@ export class Game {
   /** Per step (M10+): note a new phase's start, and Ridgeback's lowest health. */
   private logPhase(): void {
     const id = this.host.mission.phase?.id;
-    if (id && this.phaseLog[this.phaseLog.length - 1]?.id !== id)
+    if (id && this.phaseLog[this.phaseLog.length - 1]?.id !== id) {
       this.phaseLog.push({ id, at: this.missionClock });
+      // M11 Phase A: a phase start is a checkpoint.
+      const cp = captureCheckpoint(this.runParts(), this.missionClock);
+      if (cp && cp.phaseIndex > 0) {
+        this.checkpoint = { cp, phaseLog: [...this.phaseLog], teamLowest: this.teamLowest };
+      }
+    }
     const team = this.units.team;
     this.teamLowest = Math.min(this.teamLowest, team.value / team.max);
   }

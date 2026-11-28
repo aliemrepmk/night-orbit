@@ -62,6 +62,11 @@ export class AirSupport {
     return Math.max(0, this.readyAt[id] - this.time);
   }
 
+  /** A checkpoint (M11 Phase A): this strike is ready again in `seconds`. */
+  setCooldown(id: StrikeId, seconds: number): void {
+    this.readyAt[id] = this.time + Math.max(0, seconds);
+  }
+
   ready(id: StrikeId): boolean {
     return this.cooldownLeft(id) === 0;
   }
