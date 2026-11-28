@@ -19,6 +19,8 @@ export interface Settings {
   screenShake: boolean;
   /** Radio subtitles low in the view. */
   subtitles: boolean;
+  /** Recorded radio voices (M11 Phase F), where a clip exists; off: squelch and text only. */
+  voice: boolean;
 }
 
 export type SettingsConfig = typeof CONFIG.settings;
@@ -37,6 +39,7 @@ export function defaultSettings(cfg: SettingsConfig = CONFIG.settings): Settings
     renderScale: cfg.renderScale.default,
     screenShake: true,
     subtitles: true,
+    voice: true,
   };
 }
 
@@ -64,6 +67,7 @@ export function sanitizeSettings(raw: unknown, cfg: SettingsConfig = CONFIG.sett
     renderScale: number(r.renderScale, cfg.renderScale),
     screenShake: flag(r.screenShake, d.screenShake),
     subtitles: flag(r.subtitles, d.subtitles),
+    voice: flag(r.voice, d.voice),
   };
 }
 

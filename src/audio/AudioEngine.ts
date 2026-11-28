@@ -322,6 +322,58 @@ export class AudioEngine {
   /** Engines running (4, or 3 once one is lost). */
   enginesRunning = 4;
 
+  /** The recorded voice on air (M11 Phase F), so a cut-off line can be stopped. */
+  private voice: AudioBufferSourceNode | null = null;
+
+  /** The audio context exists (after the first user gesture). */
+  get ready(): boolean {
+    return this.ctx !== null;
+  }
+
+  /** Decodes a voice clip, or null before the context exists (no user gesture yet). */
+  decode(data: ArrayBuffer): Promise<AudioBuffer> | null {
+    return this.ctx ? this.ctx.decodeAudioData(data) : null;
+  }
+
+  /**
+   * Plays a recorded radio line on the radio bus through a radio voice: band-limited to
+   * ~300–3400 Hz with a little drive, like a headset over the net. Stops the last one.
+   */
+  playVoice(buffer: AudioBuffer): void {
+    const { ctx, buses } = this;
+    if (!ctx || !buses || ctx.state !== 'running') return;
+    this.stopVoice();
+    const V = CONFIG.voice;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = V.lowCut;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = V.highCut;
+    const drive = ctx.createWaveShaper();
+    drive.curve = softClip(V.drive);
+    const g = ctx.createGain();
+    g.gain.value = V.gain;
+    src.connect(hp).connect(lp).connect(drive).connect(g).connect(buses.radio);
+    src.onended = () => {
+      if (this.voice === src) this.voice = null;
+    };
+    src.start();
+    this.voice = src;
+  }
+
+  stopVoice(): void {
+    if (!this.voice) return;
+    try {
+      this.voice.stop();
+    } catch {
+      // Already stopped.
+    }
+    this.voice = null;
+  }
+
   play(id: SoundId, volume = 1): void {
     const { ctx, buses, noise } = this;
     if (!ctx || !buses || !noise || ctx.state !== 'running') return;
@@ -420,4 +472,15 @@ function envelope(ctx: AudioContext, peak: number, t0: number, t1: number): Gain
   g.gain.setValueAtTime(Math.max(1e-4, peak), t0);
   g.gain.exponentialRampToValueAtTime(1e-4, t1);
   return g;
+}
+
+/** A tanh soft-clip curve (`amount` 0 = clean): the radio's light distortion. */
+function softClip(amount: number, n = 1024): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(n);
+  const k = 1 + amount * 10;
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(k * x) / Math.tanh(k);
+  }
+  return curve;
 }

@@ -12,7 +12,7 @@ export type SettingKind =
   | 'choice';
 
 export type SliderKey = 'sensitivity' | 'volume' | 'sfxVolume' | 'radioVolume' | 'engineVolume';
-export type ChoiceKey = 'invertY' | 'renderScale' | 'screenShake' | 'subtitles';
+export type ChoiceKey = 'invertY' | 'renderScale' | 'screenShake' | 'subtitles' | 'voice';
 
 export interface SettingRow {
   readonly key: keyof Settings;
@@ -65,8 +65,20 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
         help: 'Guns, impacts, strikes and cockpit beeps.',
         kind: 'slider',
       },
-      { key: 'radioVolume', label: 'RADIO', help: 'Squelch, static and intercom.', kind: 'slider' },
+      {
+        key: 'radioVolume',
+        label: 'RADIO',
+        help: 'Squelch, static, intercom and the crew’s voices.',
+        kind: 'slider',
+      },
       { key: 'engineVolume', label: 'ENGINE', help: 'The four-engine drone.', kind: 'slider' },
+      {
+        key: 'voice',
+        label: 'RADIO VOICES',
+        help: 'Recorded crew voices. Off: squelch and subtitles only.',
+        kind: 'choice',
+        options: ON_OFF,
+      },
     ],
   },
   {

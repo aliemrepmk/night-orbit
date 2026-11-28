@@ -1,0 +1,96 @@
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'vitest';
+import type { Speaker } from '../mission/missionTypes';
+import { allVoiceLines } from './voiceLines';
+
+/**
+ * The voice-over generator (M11 Phase F). Not part of `npm run check`: run
+ *   npm run voice:dry   → how many lines and characters (the ElevenLabs cost), no network
+ *   npm run voice       → records every line that has no clip yet into public/voice/
+ * Voices, model and settings are in `voice.config.json` (one ElevenLabs voice id per speaker).
+ * The API key is read from ELEVENLABS_API_KEY or `.env.local` (git-ignored); it never ships.
+ * Clips are named by `voiceKey`, so edited lines get new clips; `VOICE_PRUNE=1` deletes clips
+ * no line uses any more. `public/voice/manifest.json` lists the clips the game may play.
+ */
+const MODE = process.env.VOICE;
+const OUT = join(process.cwd(), 'public', 'voice');
+
+interface VoiceConfig {
+  model: string;
+  format: string;
+  voices: Record<Speaker, string>;
+  settings: Record<string, number>;
+}
+
+function apiKey(): string {
+  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY;
+  const env = join(process.cwd(), '.env.local');
+  if (existsSync(env)) {
+    const m = /^ELEVENLABS_API_KEY=(.+)$/m.exec(readFileSync(env, 'utf8'));
+    if (m) return m[1].trim();
+  }
+  throw new Error('No ELEVENLABS_API_KEY in the environment or .env.local');
+}
+
+async function record(cfg: VoiceConfig, key: string, speaker: Speaker, text: string) {
+  const voice = cfg.voices[speaker];
+  if (!voice) throw new Error(`voice.config.json has no voice id for ${speaker}`);
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=${cfg.format}`;
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: cfg.model, voice_settings: cfg.settings }),
+    });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    // Rate limited or busy: wait and try again a few times; anything else is a real error.
+    if ((res.status === 429 || res.status >= 500) && attempt < 5) {
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+      continue;
+    }
+    throw new Error(`ElevenLabs ${res.status} for ${speaker} "${text}": ${await res.text()}`);
+  }
+}
+
+describe.skipIf(!MODE)('voice-over generator', () => {
+  it('records missing clips and writes the manifest', { timeout: 60 * 60 * 1000 }, async () => {
+    const lines = allVoiceLines();
+    mkdirSync(OUT, { recursive: true });
+    const have = new Set(
+      readdirSync(OUT)
+        .filter((f) => f.endsWith('.mp3'))
+        .map((f) => f.slice(0, -4)),
+    );
+    const missing = [...lines].filter(([k]) => !have.has(k));
+    const chars = (l: [string, { text: string }][]) => l.reduce((n, [, v]) => n + v.text.length, 0);
+    const bySpeaker: Record<string, number> = {};
+    for (const [, l] of lines) bySpeaker[l.speaker] = (bySpeaker[l.speaker] ?? 0) + 1;
+    console.log(`${lines.size} lines (${chars([...lines])} characters):`, bySpeaker);
+    console.log(`${missing.length} to record (${chars(missing)} characters)`);
+    if (MODE === 'dry') return;
+
+    const cfg = JSON.parse(
+      readFileSync(join(process.cwd(), 'voice.config.json'), 'utf8'),
+    ) as VoiceConfig;
+    const key = apiKey();
+    let n = 0;
+    for (const [k, l] of missing) {
+      writeFileSync(join(OUT, `${k}.mp3`), await record(cfg, key, l.speaker, l.text));
+      console.log(`[${++n}/${missing.length}] ${l.speaker}: ${l.text}`);
+    }
+    if (process.env.VOICE_PRUNE) {
+      for (const k of have) if (!lines.has(k)) unlinkSync(join(OUT, `${k}.mp3`));
+    }
+    const keys = [...lines.keys()].filter((k) => existsSync(join(OUT, `${k}.mp3`))).sort();
+    writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify({ keys })}\n`);
+    console.log(`manifest: ${keys.length} clips`);
+  });
+});

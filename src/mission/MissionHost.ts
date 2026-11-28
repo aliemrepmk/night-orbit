@@ -17,12 +17,26 @@ import { toPathPoints, type MapData, type ZoneId } from '../world/mapTypes';
 import { Chatter } from './Chatter';
 import { clinicVerdict, nearestFootprint, type Footprint } from './clinic';
 import { Mission, type HelicopterStage, type MissionWorld } from './Mission';
-import type { Action, MissionDef, Phase } from './missionTypes';
+import type { Action, MissionDef, Phase, Speaker } from './missionTypes';
 import { Radio } from './Radio';
 
 export type MissionHostConfig = {
   readonly [K in Exclude<keyof typeof CONFIG.mission, 'calibrationLookAway'>]: number;
 } & { readonly calibrationLookAway: readonly [number, number] };
+
+/** Lines the host says itself (twist outcomes), with their speakers (the voice-over needs both). */
+export const HOST_LINES = {
+  hvtKilled: 'Commander’s car is burning. That one counts.',
+  hvtEscaped: 'The commander got away down the east road.',
+  pilotLost: 'They reached the pilot. He is gone. Nothing we can do now.',
+  pilotSaved: 'Rescue bird has the pilot. Good work keeping them off him.',
+} as const;
+export const HOST_SPEAKERS: Readonly<Record<keyof typeof HOST_LINES, Speaker>> = {
+  hvtKilled: 'FCO',
+  hvtEscaped: 'NAV',
+  pilotLost: 'NAV',
+  pilotSaved: 'NAV',
+};
 
 export interface MissionHostDeps {
   readonly map: MapData;
@@ -97,7 +111,8 @@ export class MissionHost implements MissionWorld {
 
     const bus = d.bus;
     // The radio's key drives the squelch (M9).
-    this.radio.onKey = (on, line) => bus.emit('radioKey', { on, speaker: line.speaker });
+    this.radio.onKey = (on, line) =>
+      bus.emit('radioKey', { on, speaker: line.speaker, text: line.text });
     bus.on('unitKilled', (e) => {
       if (e.by === 'team') return;
       if (e.aa) return; // the "Triple-A destroyed" call comes from `aaDestroyed`
@@ -256,9 +271,9 @@ export class MissionHost implements MissionWorld {
         const hvt = vehicles.vehicles.find((v) => v.tag === 'hvt');
         if (hvt && !hvt.alive) {
           this.bonuses.push('HVT destroyed');
-          this.radio.say('FCO', 'Commander’s car is burning. That one counts.', 2);
+          this.radio.say('FCO', HOST_LINES.hvtKilled, 2);
         } else {
-          this.radio.say('NAV', 'The commander got away down the east road.', 2);
+          this.radio.say('NAV', HOST_LINES.hvtEscaped, 2);
         }
         return;
       }
@@ -348,12 +363,12 @@ export class MissionHost implements MissionWorld {
     if (p.near >= 3) {
       p.state = 'captured';
       this.mission.setFlag('pilotDone');
-      this.radio.say('NAV', 'They reached the pilot. He is gone. Nothing we can do now.', 2);
+      this.radio.say('NAV', HOST_LINES.pilotLost, 2);
     } else if (p.time >= c.pilotHold) {
       p.state = 'rescued';
       this.bonuses.push('Pilot rescued');
       this.mission.setFlag('pilotDone');
-      this.radio.say('NAV', 'Rescue bird has the pilot. Good work keeping them off him.', 2);
+      this.radio.say('NAV', HOST_LINES.pilotSaved, 2);
     }
   }
 

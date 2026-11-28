@@ -69,8 +69,8 @@ export const TWIST_LABELS: Readonly<Record<TwistId, string>> = {
   manpadsAmbush: 'MANPADS ambush',
 };
 
-const SIDE_ORDER = Object.keys(SIDE_CHANCE) as SideEvent[];
-const EXTRACTIONS = Object.keys(EXTRACTION_CHANCE) as ExtractionTwist[];
+export const SIDE_ORDER = Object.keys(SIDE_CHANCE) as SideEvent[];
+export const EXTRACTIONS = Object.keys(EXTRACTION_CHANCE) as ExtractionTwist[];
 
 function conflicts(a: SideEvent, b: SideEvent): boolean {
   return CONFLICTS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));

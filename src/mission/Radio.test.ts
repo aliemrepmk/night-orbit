@@ -99,3 +99,17 @@ describe('Radio key (M9 squelch)', () => {
     );
   });
 });
+
+describe('Radio.holdFor (M11 Phase F: a recorded clip longer than the text time)', () => {
+  it('keeps the line on air until the clip ends, never shortens it', () => {
+    const r = new Radio();
+    r.say('FCO', 'Hi.', 3);
+    const textTime = r.left;
+    r.holdFor(textTime + 2);
+    expect(r.left).toBeCloseTo(textTime + 2);
+    r.holdFor(0.1);
+    expect(r.left).toBeCloseTo(textTime + 2);
+    r.update(textTime + 1.9);
+    expect(r.current?.text).toBe('Hi.');
+  });
+});

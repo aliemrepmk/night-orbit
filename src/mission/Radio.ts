@@ -78,6 +78,11 @@ export class Radio {
     if (this.silence <= 0) this.next();
   }
 
+  /** Keeps the line on air at least `seconds` more (a recorded clip longer than the text time, M11). */
+  holdFor(seconds: number): void {
+    if (this.current) this.left = Math.max(this.left, seconds);
+  }
+
   /** Drops every line still waiting (a new phase: old beats are no longer news). The line on air finishes. */
   dropWaiting(): void {
     this.queue.length = 0;

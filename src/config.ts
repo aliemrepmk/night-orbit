@@ -681,6 +681,17 @@ export const CONFIG = {
     below: 8,
   },
 
+  /** Recorded radio voices (M11 Phase F): the radio filter they play through. */
+  voice: {
+    lowCut: 300,
+    highCut: 3400,
+    /** Soft-clip drive, 0 = clean. */
+    drive: 0.25,
+    gain: 0.9,
+    /** Extra seconds a line stays on air after its clip ends. */
+    tail: 0.25,
+  },
+
   /** The FCO's target callout on `C` (M11 Phase C). */
   callout: {
     /** Only threats this close to Ridgeback (m) are called. */

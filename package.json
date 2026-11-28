@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "balance": "BALANCE=1 vitest run src/mission/balance.test.ts --silent=false"
+    "balance": "BALANCE=1 vitest run src/mission/balance.test.ts --silent=false",
+    "voice": "VOICE=1 vitest run src/audio/voiceGen.test.ts --silent=false",
+    "voice:dry": "VOICE=dry vitest run src/audio/voiceGen.test.ts --silent=false"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "5.3.0",

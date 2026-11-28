@@ -49,6 +49,9 @@ import { shakeFor } from '../combat/Explosions';
 import { calloutLine, pickCallout, type CalloutContact } from '../mission/callout';
 import { UNIT_WEIGHT } from '../mission/gunnerBot';
 import { describePlace, landmarks } from '../mission/landmarks';
+import { VoiceBank } from '../audio/VoiceBank';
+import { voiceKey } from '../audio/voiceLines';
+import type { Speaker } from '../mission/missionTypes';
 import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
 import {
@@ -206,6 +209,9 @@ export class Game {
   /** M11 Phase E: the strike jet's camera, and what the HUD says about it this frame. */
   private readonly jetCam = new PerspectiveCamera(16, 16 / 9, 1, 6000);
   private killCam: { label: string; swapped: boolean } | null = null;
+  /** M11 Phase F: the recorded radio voices (relative to the page, like every asset). */
+  private readonly voices = new VoiceBank('voice/');
+  private voicesPreloading = false;
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
   private checkpoint: {
     cp: Checkpoint;
@@ -255,6 +261,7 @@ export class Game {
     this.resize();
     if (import.meta.env.DEV || this.debug) this.nextSeed = seedFromUrl(location.search);
     this.newRun();
+    void this.voices.loadManifest(); // M11 Phase F: which lines have a recorded clip
     this.go('lockLost'); // shows the title screen
   }
 
@@ -319,6 +326,7 @@ export class Game {
     this.fogLeft = 0;
 
     this.bus.on('dangerClose', () => (this.dangerCloseLeft = CONFIG.hud.dangerCloseSeconds));
+    this.bus.on('radioKey', (e) => this.radioVoice(e.on, e.speaker, e.text));
     this.bus.on('missionFailed', (e) => this.fail(e.reason));
     // Sounds react to events (M9, `soundMap.ts`); nobody else needs to know about audio.
     this.audio.radioHiss(false); // a line cut off by the restart
@@ -372,6 +380,7 @@ export class Game {
   /** What a screen button does. */
   private button(b: ScreenButton): void {
     this.audio.unlock(); // browsers allow audio only after a user gesture
+    this.preloadVoices();
     this.audio.play('uiClick');
     switch (b) {
       case 'begin':
@@ -1156,6 +1165,44 @@ export class Game {
     return { camera: cam, sensor: this.sensor.camera, swap };
   }
 
+  /** Once the audio context exists (first click), decode every clip in the background. */
+  private preloadVoices(): void {
+    if (this.voicesPreloading || this.voices.size === 0) return;
+    const decode = (d: ArrayBuffer) =>
+      this.audio.decode(d) ?? Promise.reject(new Error('no audio'));
+    if (!this.audio.ready) return;
+    this.voicesPreloading = true;
+    void this.voices.preloadAll(decode);
+  }
+
+  /**
+   * A radio line keyed on or off (M11 Phase F): play its recorded clip if there is one (and the
+   * setting is on), and keep the line on air until the clip ends. Lines without a clip, and
+   * built ones (callouts), stay squelch and subtitle.
+   */
+  private radioVoice(on: boolean, speaker: Speaker, text: string): void {
+    if (!on) {
+      this.audio.stopVoice();
+      return;
+    }
+    if (!this.settings.voice) return;
+    const key = voiceKey(speaker, text);
+    if (!this.voices.has(key)) return;
+    const radio = this.host.radio;
+    const start = (b: AudioBuffer) => {
+      if (radio.current?.text !== text || !this.flow.playing) return; // the line already ended
+      this.audio.playVoice(b);
+      radio.holdFor(b.duration + CONFIG.voice.tail);
+    };
+    const cached = this.voices.cached(key);
+    if (cached) start(cached);
+    else {
+      const decode = (d: ArrayBuffer) =>
+        this.audio.decode(d) ?? Promise.reject(new Error('no audio'));
+      void this.voices.load(key, decode).then((b) => b && start(b));
+    }
+  }
+
   private runParts(): RunParts {
     return {
       units: this.units,
@@ -1242,6 +1289,7 @@ export class Game {
       state === 'playing' ? 'on' : this.deployed && state !== 'title' ? 'muffled' : 'off',
     );
     this.audio.radioAllowed = state === 'playing';
+    if (state !== 'playing') this.audio.stopVoice(); // menus cut the voice (the subtitle resumes)
     this.input.consumeMouse(); // drop movement made while not aiming
     this.input.dropPresses(); // a screen's soft key (e.g. [1] RESUME) is not a flight key
     this.input.consumeFireClicks(); // the click that starts / resumes the game isn't a shot

@@ -1,0 +1,17 @@
+{
+  "model": "eleven_multilingual_v2",
+  "format": "mp3_44100_64",
+  "voices": {
+    "FCO": "",
+    "NAV": "",
+    "PILOT": "",
+    "RIDGEBACK": "",
+    "KESTREL": ""
+  },
+  "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "style": 0.15,
+    "speed": 1.05
+  }
+}

@@ -67,5 +67,5 @@ export type GameEvents = {
   /** A gun finished reloading, cooling down or clearing a jam: it can fire again. */
   weaponReady: { weapon: WeaponId };
   /** A radio line went on air (`on`) or ended / was cut off. */
-  radioKey: { on: boolean; speaker: Speaker };
+  radioKey: { on: boolean; speaker: Speaker; text: string };
 };

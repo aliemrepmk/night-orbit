@@ -43,12 +43,16 @@ describe('sound-event mapping (M9: each event triggers the right sound id)', () 
 
   it('the radio: squelch on the outside net, a click on the crew intercom', () => {
     for (const speaker of ['RIDGEBACK', 'KESTREL', 'PILOT'] as const) {
-      expect(cuesFor('radioKey', { on: true, speaker }, nearAim)[0].id).toBe('squelchOpen');
-      expect(cuesFor('radioKey', { on: false, speaker }, nearAim)[0].id).toBe('squelchClose');
+      expect(cuesFor('radioKey', { on: true, speaker, text: '' }, nearAim)[0].id).toBe(
+        'squelchOpen',
+      );
+      expect(cuesFor('radioKey', { on: false, speaker, text: '' }, nearAim)[0].id).toBe(
+        'squelchClose',
+      );
     }
     for (const speaker of ['FCO', 'NAV'] as const) {
       expect(OUTSIDE_NET.has(speaker)).toBe(false);
-      expect(cuesFor('radioKey', { on: true, speaker }, nearAim)[0].id).toBe('intercom');
+      expect(cuesFor('radioKey', { on: true, speaker, text: '' }, nearAim)[0].id).toBe('intercom');
     }
   });
 
@@ -84,9 +88,9 @@ describe('wireSounds (events → the sink)', () => {
     wireSounds(bus, f.sink, nearAim);
     bus.emit('shotFired', { weapon: '105' });
     bus.emit('weaponReady', { weapon: '105' });
-    bus.emit('radioKey', { on: true, speaker: 'RIDGEBACK' });
-    bus.emit('radioKey', { on: false, speaker: 'RIDGEBACK' });
-    bus.emit('radioKey', { on: true, speaker: 'FCO' });
+    bus.emit('radioKey', { on: true, speaker: 'RIDGEBACK', text: '' });
+    bus.emit('radioKey', { on: false, speaker: 'RIDGEBACK', text: '' });
+    bus.emit('radioKey', { on: true, speaker: 'FCO', text: '' });
     bus.emit('fog', { seconds: 30 });
     expect(f.ids()).toEqual([
       'fire105',
@@ -105,7 +109,7 @@ describe('wireSounds (events → the sink)', () => {
     const off = wireSounds(bus, f.sink, nearAim);
     off();
     bus.emit('shotFired', { weapon: '25' });
-    bus.emit('radioKey', { on: true, speaker: 'KESTREL' });
+    bus.emit('radioKey', { on: true, speaker: 'KESTREL', text: '' });
     expect(f.played).toEqual([]);
     expect(f.hiss).toEqual([]);
   });

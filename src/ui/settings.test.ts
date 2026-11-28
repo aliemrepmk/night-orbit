@@ -102,3 +102,11 @@ describe('stepValue', () => {
     expect(stepValue(r.min, -1, r)).toBe(r.min);
   });
 });
+
+describe('RADIO VOICES setting (M11 Phase F)', () => {
+  it('is on by default, keeps a saved OFF, and fixes junk', () => {
+    expect(defaultSettings().voice).toBe(true);
+    expect(sanitizeSettings({ voice: false }).voice).toBe(false);
+    expect(sanitizeSettings({ voice: 'yes' }).voice).toBe(true);
+  });
+});
