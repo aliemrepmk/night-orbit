@@ -53,6 +53,8 @@ export interface HudData {
   subtitle: string;
   timers: readonly string[];
   clinicMark: readonly (readonly [number, number])[] | null;
+  /** The kill cam window's label, and whether `V` has it full screen (M11 Phase E). */
+  killCam: { label: string; swapped: boolean } | null;
   /** The FCO's called target (M11 Phase C): a blinking diamond, or null. */
   calloutMark: readonly (readonly [number, number])[] | null;
   /** Off-screen friendly arrows (M8). */
@@ -144,6 +146,7 @@ export class HUD {
         </div>
       </div>
       <div class="hud-debug" data-k="debug"></div>
+      <div class="killcam hidden" data-k="killcam"><span class="label" data-k="killcamLabel"></span><span class="hint">HOLD V · SWAP</span></div>
       ${Array.from({ length: MAX_ARROWS }, (_, i) => `<div class="hud-arrow hidden" data-k="arrow${i}"><span class="tip">▶</span><span class="label"></span></div>`).join('')}
       <div class="hud-help hidden" data-k="help"><div class="title">CONTROLS · H TO CLOSE</div>${controlsTable()}</div>`;
     for (const node of root.querySelectorAll<HTMLElement>('[data-k]')) {
@@ -194,6 +197,7 @@ export class HUD {
     this.set('timers', d.timers.join('\n'));
     this.setPolygon('clinic', 'clinicShape', d.clinicMark);
     this.setPolygon('callout', 'calloutShape', d.calloutMark);
+    this.setKillCam(d.killCam);
     this.setFootprint(preview);
     this.set('weapons', WEAPON_ORDER.map((id) => gunLine(d.guns[id], id === d.weapon)).join('\n'));
 
@@ -245,6 +249,16 @@ export class HUD {
     this.el.footprintShape.setAttribute('points', points);
     this.el.footprint.classList.toggle('danger', warn);
     this.el.footprint.classList.toggle('hidden', p === null);
+  }
+
+  /** The kill cam's frame and label; swapped, the corner shows the sensor and the reticle hides. */
+  private setKillCam(k: HudData['killCam']): void {
+    const key = k ? `${k.label}|${k.swapped}` : '';
+    if (this.cache.get('killcam') === key) return;
+    this.cache.set('killcam', key);
+    this.el.killcam.classList.toggle('hidden', k === null);
+    this.el.killcamLabel.textContent = k ? (k.swapped ? 'LANTERN 2-1 · SENSOR' : k.label) : '';
+    this.root.classList.toggle('killcam-swapped', k?.swapped === true);
   }
 
   /** Draws (or hides) a screen-space outline (the clinic marker). */

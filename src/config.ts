@@ -664,6 +664,23 @@ export const CONFIG = {
     failAt: 3,
   },
 
+  /**
+   * Kill cam (M11 Phase E): while a strike jet is in the air, a corner window shows its camera
+   * tracking the strike point; holding `V` swaps it with the main view.
+   */
+  killCam: {
+    /** The corner window in CSS px (16:9), and its gap from the screen's right and bottom edges. */
+    width: 384,
+    height: 216,
+    right: 36,
+    bottom: 96,
+    /** Field of view (degrees): the gun run's wider gun camera, the bomber's targeting pod. */
+    fovGunrun: 16,
+    fovBomb: 9,
+    /** The camera hangs this far (m) below the jet model (drawn 3× life size), out of its own view. */
+    below: 8,
+  },
+
   /** The FCO's target callout on `C` (M11 Phase C). */
   callout: {
     /** Only threats this close to Ridgeback (m) are called. */

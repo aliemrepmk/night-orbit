@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { AudioEngine } from '../audio/AudioEngine';
 import { engineTune } from '../audio/engineDrone';
 import { impactVolume } from '../audio/sounds';
@@ -49,6 +49,7 @@ import { shakeFor } from '../combat/Explosions';
 import { calloutLine, pickCallout, type CalloutContact } from '../mission/callout';
 import { UNIT_WEIGHT } from '../mission/gunnerBot';
 import { describePlace, landmarks } from '../mission/landmarks';
+import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
 import {
   applyCheckpoint,
@@ -202,6 +203,9 @@ export class Game {
   /** `onAir` false while the FCO's line waits its turn on the radio; the blink starts with it. */
   private calloutMark: { at: Vector3; left: number; text: string; onAir: boolean } | null = null;
   private readonly marks = landmarks(MAP);
+  /** M11 Phase E: the strike jet's camera, and what the HUD says about it this frame. */
+  private readonly jetCam = new PerspectiveCamera(16, 16 / 9, 1, 6000);
+  private killCam: { label: string; swapped: boolean } | null = null;
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
   private checkpoint: {
     cp: Checkpoint;
@@ -449,7 +453,7 @@ export class Game {
 
     this.sensor.syncCamera();
     this.syncEffects();
-    this.renderer.render(this.thermalFrame(now / 1000));
+    this.renderer.render(this.thermalFrame(now / 1000), this.killCamView());
     this.updateHud();
     this.audio.tuneEngine(engineTune(this.gunship.angle, now / 1000));
     // Missile warning: a fast beep while a missile is climbing at us.
@@ -856,6 +860,7 @@ export class Game {
         .map((t) => timerLine(t.label, t.left)),
       clinicMark: this.host.clinicMarkLeft > 0 ? this.clinicOutline() : null,
       calloutMark: this.calloutOutline(),
+      killCam: this.killCam,
       debug: this.debug
         ? {
             fps: this.fps,
@@ -882,6 +887,14 @@ export class Game {
   private friendlyArrows(): FriendlyArrow[] {
     const out: FriendlyArrow[] = [];
     if (!this.flow.playing) return out;
+    // While the kill cam is up (M11 Phase E), the arrows also keep out of its corner window.
+    const k = CONFIG.killCam;
+    const keepOut = this.killCam
+      ? {
+          ...CONFIG.hud.arrowKeepOut,
+          bottomRight: [k.right + k.width + 8, k.bottom + k.height + 8] as const,
+        }
+      : CONFIG.hud.arrowKeepOut;
     const add = (p: Vector3, name: string) => {
       const cam = this.sensor.camera;
       const behind = this.viewSpace.copy(p).applyMatrix4(cam.matrixWorldInverse).z > 0;
@@ -893,7 +906,7 @@ export class Game {
         window.innerWidth,
         window.innerHeight,
         CONFIG.hud.arrowInsets,
-        CONFIG.hud.arrowKeepOut,
+        keepOut,
       );
       if (!a) return;
       const d = Math.hypot(p.x - this.sensor.aim.x, p.z - this.sensor.aim.z);
@@ -1119,6 +1132,28 @@ export class Game {
       [x, y + r],
       [x - r, y],
     ];
+  }
+
+  /** The kill cam (M11 Phase E): the jet's camera while one is in the air, `V` held swaps. */
+  private killCamView() {
+    const pose = this.flow.playing
+      ? killCamPose(this.air, (x, z) => this.terrain.heightAt(x, z))
+      : null;
+    if (!pose) {
+      this.killCam = null;
+      return null;
+    }
+    const cam = this.jetCam;
+    cam.position.copy(pose.position);
+    cam.lookAt(pose.target);
+    if (cam.fov !== pose.fovDeg) {
+      cam.fov = pose.fovDeg;
+      cam.updateProjectionMatrix();
+    }
+    cam.updateMatrixWorld();
+    const swap = this.input.isHeld('KeyV');
+    this.killCam = { label: pose.label, swapped: swap };
+    return { camera: cam, sensor: this.sensor.camera, swap };
   }
 
   private runParts(): RunParts {

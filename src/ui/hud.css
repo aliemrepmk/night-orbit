@@ -356,3 +356,46 @@ body {
 .clinic-mark.hidden {
   display: none;
 }
+
+/* Kill cam (M11 Phase E): the strike jet's camera in the bottom-right corner (the renderer draws
+   the picture into the same rectangle: CONFIG.killCam). Holding V swaps it with the main view. */
+.killcam {
+  position: absolute;
+  right: 36px;
+  bottom: 96px;
+  width: 384px;
+  height: 216px;
+  border: 1px solid var(--hud);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.killcam.hidden {
+  display: none;
+}
+
+.killcam .label,
+.killcam .hint {
+  position: absolute;
+  left: 6px;
+  padding: 1px 4px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 11px;
+}
+
+.killcam .label {
+  top: 4px;
+}
+
+.killcam .hint {
+  bottom: 4px;
+  opacity: 0.7;
+}
+
+/* Swapped: the main view is the jet's camera, so the sensor's reticle and markers would lie. */
+.killcam-swapped .reticle,
+.killcam-swapped .footprint,
+.killcam-swapped .clinic-mark,
+.killcam-swapped .hud-arrow {
+  visibility: hidden;
+}
