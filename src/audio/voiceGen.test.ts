@@ -17,6 +17,7 @@ import { allVoiceLines, sampleLines } from './voiceLines';
  *   npm run voice:list   → the voices on your ElevenLabs account, with the ids to copy
  *   npm run voice:sample → records only 15 lines, spread over the five speakers (a test batch)
  *   npm run voice       → records every line that has no clip yet into public/voice/
+ *   VOICE_REDO=FCO npm run voice → re-records one speaker after changing their voice id
  * Voices, model and settings are in `voice.config.json` (one ElevenLabs voice id per speaker).
  * The API key is read from ELEVENLABS_API_KEY or `.env.local` (git-ignored); it never ships.
  * Clips are named by `voiceKey`, so edited lines get new clips; `VOICE_PRUNE=1` deletes clips
@@ -91,6 +92,14 @@ describe.skipIf(!MODE || MODE === 'list')('voice-over generator', () => {
   it('records missing clips and writes the manifest', { timeout: 60 * 60 * 1000 }, async () => {
     const lines = allVoiceLines();
     mkdirSync(OUT, { recursive: true });
+    // VOICE_REDO=FCO,NAV: a speaker was recast, so drop their clips and record them again.
+    const redo = new Set((process.env.VOICE_REDO ?? '').split(',').filter(Boolean));
+    if (redo.size > 0 && MODE !== 'dry') {
+      for (const [k, l] of lines) {
+        const f = join(OUT, `${k}.mp3`);
+        if (redo.has(l.speaker) && existsSync(f)) unlinkSync(f);
+      }
+    }
     const have = new Set(
       readdirSync(OUT)
         .filter((f) => f.endsWith('.mp3'))
