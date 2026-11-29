@@ -254,14 +254,18 @@ made **offline** and shipped as files; the game never calls the API and no key s
 
 1. Put one ElevenLabs voice id per speaker (FCO, NAV, PILOT, RIDGEBACK, KESTREL) in
    [`voice.config.json`](voice.config.json); `npm run voice:list` prints your account's voices
-   and their ids. Model, output format and voice settings are there too.
+   and their ids. Model, output format, voice settings and delivery tags are there too.
 2. Put your API key in `.env.local` (git-ignored): `ELEVENLABS_API_KEY=...`.
-3. `npm run voice:sample` records a test batch of 15 lines (3 per speaker, ~850 characters)
-   to hear the voices first; then `npm run voice:dry` prints how many lines and characters would be recorded (about 230 lines,
-   9,700 characters); `npm run voice` records every line that has no clip yet into `public/voice/`
-   and writes its manifest. After changing a speaker's voice id, `VOICE_REDO=FCO npm run voice`
-   records that speaker again. Edited lines get new clips; `VOICE_PRUNE=1 npm run voice` deletes clips
-   no line uses any more.
+3. `npm run voice:sample` records a test batch of 15 lines (every speaker, half routine and half
+   shouted, ~1,100 characters) to hear the voices first; `npm run voice:dry` prints how many lines
+   and characters would be recorded (228 lines, ~13,000 characters with tags); `npm run voice`
+   records them into `public/voice/` and writes its manifest.
+4. The model is `eleven_v3`, which reads audio tags: each line is sent with a delivery tag
+   (`tags` in the config), `urgent` for lines with a `!`, `calm` for the rest, with per-speaker
+   overrides. Subtitles and clip names stay the plain line. The manifest records what each clip
+   was recorded with, so changing a tag, the model or a voice id re-records exactly the clips it
+   touches. `VOICE_REDO=FCO npm run voice` forces one speaker again; `VOICE_PRUNE=1 npm run voice`
+   deletes clips no line uses any more.
 
 Lines built during play (landmark callouts, the FCO's target callout) stay squelch and subtitle.
 Check ElevenLabs' current terms for your plan before you publish generated audio.

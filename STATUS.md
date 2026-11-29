@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-28 (M11)_
+_Last updated: 2026-11-29 (M11)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -1069,6 +1069,15 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     at play time: no key in the client. Clip name = FNV-1a of `speaker|text`, so edits regenerate
     only changed lines. Built lines (`{place}` landmark calls, the `C` callout) stay text + blip.
     A clip longer than the text time keeps the line on air (`Radio.holdFor`); menus stop the voice.
+91. **Urgent radio + clip trim (M11 F fix).** Priority 4 (missile launch, danger close) cuts in on
+    the line on air; the cut line (priority > 1) replays next. `playVoice` skips each clip's leading
+    and trailing silence (~0.1 s / 0.33 s) and runs voices through a compressed, band-limited radio
+    chain (outside net harsher than the intercom).
+92. **Delivery tags (M11 F, user: stock voices sounded casual).** Model `eleven_v3`; each line is sent
+    as `<tag> <line>`: `urgent` if the line has a `!`, `calm` otherwise, per-speaker overrides in
+    `voice.config.json` (`voicePrompt`). Tags only shape the reading: subtitle and clip name stay
+    the plain line. The manifest's `sent` map stamps each clip with model|voice|prompt; a changed
+    stamp re-records it. Tags are counted as billed characters: 228 lines ≈ 13,100 characters.
 
 ---
 

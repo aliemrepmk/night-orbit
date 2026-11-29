@@ -88,3 +88,33 @@ export function sampleLines<T extends { speaker: Speaker }>(
   }
   return out;
 }
+
+/** How a line is delivered: lines with a `!` are shouted under pressure, the rest are routine. */
+export type Delivery = 'calm' | 'urgent';
+
+export function deliveryOf(text: string): Delivery {
+  return text.includes('!') ? 'urgent' : 'calm';
+}
+
+/**
+ * Delivery cues for models that read audio tags (`eleven_v3`): a tag per delivery, optionally
+ * per speaker (`"RIDGEBACK": { "urgent": "[shouting, out of breath]" }`). Empty = no tag.
+ */
+export interface DeliveryTags {
+  readonly calm?: string;
+  readonly urgent?: string;
+  readonly speakers?: Partial<
+    Record<Speaker, { readonly calm?: string; readonly urgent?: string }>
+  >;
+}
+
+/**
+ * The text sent to the voice model for a line: its delivery tag, then the line. The subtitle and
+ * the clip name stay the plain line; the tag only shapes how it is spoken.
+ */
+export function voicePrompt(line: VoiceLine, tags: DeliveryTags | undefined): string {
+  if (!tags) return line.text;
+  const d = deliveryOf(line.text);
+  const tag = tags.speakers?.[line.speaker]?.[d] ?? tags[d] ?? '';
+  return tag ? `${tag} ${line.text}` : line.text;
+}

@@ -3,7 +3,7 @@ import { HOST_LINES } from '../mission/MissionHost';
 import { POOLS } from '../mission/lines';
 import { buildMission } from '../mission/missionDef';
 import { rollTwists } from '../mission/twists';
-import { allVoiceLines, sampleLines, voiceKey } from './voiceLines';
+import { allVoiceLines, deliveryOf, sampleLines, voiceKey, voicePrompt } from './voiceLines';
 
 describe('voice lines (M11 Phase F)', () => {
   const lines = allVoiceLines();
@@ -53,5 +53,29 @@ describe('sampleLines (the test batch)', () => {
   it('never more than there are', () => {
     const two = [...allVoiceLines()].slice(0, 2);
     expect(sampleLines(two, 15)).toHaveLength(2);
+  });
+});
+
+describe('voicePrompt (delivery tags for eleven_v3)', () => {
+  const tags = {
+    calm: '[calm]',
+    urgent: '[urgent]',
+    speakers: { RIDGEBACK: { urgent: '[shouting]' } },
+  };
+  it('a line with ! is urgent, the rest calm', () => {
+    expect(deliveryOf('Launch, launch! Pop flares!')).toBe('urgent');
+    expect(deliveryOf('Target down.')).toBe('calm');
+  });
+  it('puts the tag in front of the line; a speaker override wins', () => {
+    expect(voicePrompt({ speaker: 'FCO', text: 'Target down.' }, tags)).toBe('[calm] Target down.');
+    expect(voicePrompt({ speaker: 'FCO', text: 'Flares!' }, tags)).toBe('[urgent] Flares!');
+    expect(voicePrompt({ speaker: 'RIDGEBACK', text: 'Contact!' }, tags)).toBe(
+      '[shouting] Contact!',
+    );
+    expect(voicePrompt({ speaker: 'RIDGEBACK', text: 'Moving.' }, tags)).toBe('[calm] Moving.');
+  });
+  it('no tags (an older model): the plain line', () => {
+    expect(voicePrompt({ speaker: 'FCO', text: 'Flares!' }, undefined)).toBe('Flares!');
+    expect(voicePrompt({ speaker: 'FCO', text: 'Flares!' }, { calm: '[calm]' })).toBe('Flares!');
   });
 });

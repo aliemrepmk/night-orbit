@@ -1,5 +1,5 @@
 {
-  "model": "eleven_multilingual_v2",
+  "model": "eleven_v3",
   "format": "mp3_44100_64",
   "voices": {
     "FCO": "iP95p4xoKVk53GoZ742B",
@@ -11,7 +11,22 @@
   "settings": {
     "stability": 0.5,
     "similarity_boost": 0.75,
-    "style": 0.15,
-    "speed": 1.05
+    "speed": 1.1
+  },
+  "tags": {
+    "calm": "[calm, clipped]",
+    "urgent": "[urgent]",
+    "speakers": {
+      "RIDGEBACK": {
+        "calm": "[terse, breathing hard]",
+        "urgent": "[shouting]"
+      },
+      "KESTREL": {
+        "urgent": "[shouting]"
+      },
+      "PILOT": {
+        "urgent": "[strained]"
+      }
+    }
   }
 }
