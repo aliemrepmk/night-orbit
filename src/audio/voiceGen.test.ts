@@ -14,6 +14,7 @@ import { allVoiceLines, sampleLines } from './voiceLines';
 /**
  * The voice-over generator (M11 Phase F). Not part of `npm run check`: run
  *   npm run voice:dry   → how many lines and characters (the ElevenLabs cost), no network
+ *   npm run voice:list   → the voices on your ElevenLabs account, with the ids to copy
  *   npm run voice:sample → records only 15 lines, spread over the five speakers (a test batch)
  *   npm run voice       → records every line that has no clip yet into public/voice/
  * Voices, model and settings are in `voice.config.json` (one ElevenLabs voice id per speaker).
@@ -61,7 +62,32 @@ async function record(cfg: VoiceConfig, key: string, speaker: Speaker, text: str
   }
 }
 
-describe.skipIf(!MODE)('voice-over generator', () => {
+interface VoiceInfo {
+  voice_id: string;
+  name: string;
+  category?: string;
+  labels?: Record<string, string>;
+}
+
+describe.skipIf(MODE !== 'list')('voice list', () => {
+  it('prints the voices on the account (ids for voice.config.json)', async () => {
+    const res = await fetch('https://api.elevenlabs.io/v1/voices', {
+      headers: { 'xi-api-key': apiKey() },
+    });
+    if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${await res.text()}`);
+    const { voices } = (await res.json()) as { voices: VoiceInfo[] };
+    for (const v of voices) {
+      const l = v.labels ?? {};
+      const about = [l.gender, l.age, l.accent, l.description ?? l.descriptive, l.use_case]
+        .filter(Boolean)
+        .join(', ');
+      console.log(`${v.voice_id}  ${v.name.padEnd(24)} ${about}`);
+    }
+    console.log(`${voices.length} voices. Put one id per speaker in voice.config.json.`);
+  });
+});
+
+describe.skipIf(!MODE || MODE === 'list')('voice-over generator', () => {
   it('records missing clips and writes the manifest', { timeout: 60 * 60 * 1000 }, async () => {
     const lines = allVoiceLines();
     mkdirSync(OUT, { recursive: true });
@@ -85,6 +111,13 @@ describe.skipIf(!MODE)('voice-over generator', () => {
     const cfg = JSON.parse(
       readFileSync(join(process.cwd(), 'voice.config.json'), 'utf8'),
     ) as VoiceConfig;
+    // Every speaker in this batch needs a voice id, checked before anything is recorded.
+    const unset = [...new Set(missing.map(([, l]) => l.speaker))].filter((s) => !cfg.voices[s]);
+    if (unset.length > 0) {
+      throw new Error(
+        `voice.config.json has no voice id for ${unset.join(', ')}. Run \`npm run voice:list\` to see your voices.`,
+      );
+    }
     const key = apiKey();
     let n = 0;
     for (const [k, l] of missing) {
