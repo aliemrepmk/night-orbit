@@ -3,7 +3,7 @@ import { CONFIG } from '../config';
 import { AudioEngine } from './AudioEngine';
 import { STRIKES } from '../gunship/airSupportDefs';
 import { WEAPONS } from '../gunship/weaponDefs';
-import { SOUNDS, STRIKE_MIN_VOLUME, WHISTLE, impactVolume } from './sounds';
+import { SOUNDS, STRIKE_MIN_VOLUME, WHISTLE, dataBlipHz, impactVolume } from './sounds';
 
 describe('sounds', () => {
   it('defines valid envelopes and sweeps for every sound', () => {
@@ -343,5 +343,18 @@ describe('AudioEngine radio battle sounds (user idea, 2026-11-29)', () => {
     } finally {
       fake.restore();
     }
+  });
+});
+
+describe('self-test blips (user: "a digital sound" instead of a typewriter)', () => {
+  it('step through every configured pitch and never repeat one back to back', () => {
+    const p = CONFIG.menuAudio.bootBlipHz;
+    const seen = new Set<number>();
+    for (let i = 0; i < 60; i++) {
+      seen.add(dataBlipHz(i));
+      expect(p).toContain(dataBlipHz(i));
+      if (i > 0) expect(dataBlipHz(i)).not.toBe(dataBlipHz(i - 1));
+    }
+    expect(seen.size).toBe(p.length);
   });
 });

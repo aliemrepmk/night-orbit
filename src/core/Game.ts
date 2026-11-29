@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { AudioEngine } from '../audio/AudioEngine';
 import { engineTune } from '../audio/engineDrone';
-import { impactVolume } from '../audio/sounds';
+import { dataBlipHz, impactVolume } from '../audio/sounds';
 import { OUTSIDE_NET, wireSounds } from '../audio/soundMap';
 import { Explosions } from '../combat/Explosions';
 import { CONFIG } from '../config';
@@ -266,7 +266,15 @@ export class Game {
     this.screens.onSettings = (s) => this.applySettings(s, true);
     this.screens.onFocusMove = () => this.audio.beep(1700, 0.018, 0.035);
     this.screens.onHover = () => this.audio.play('uiHover');
-    this.screens.onBootType = (status) => this.audio.play(status ? 'uiTypeStrike' : 'uiType');
+    // The self-test (user: "a digital sound"): a data blip per frame of typing, a confirm per status.
+    let blip = 0;
+    this.screens.onBootType = (status) => {
+      if (status) this.audio.play('uiBootOk');
+      else {
+        const m = CONFIG.menuAudio;
+        this.audio.beep(dataBlipHz(blip++), m.bootBlipSeconds, m.bootBlipGain);
+      }
+    };
     this.applySettings(this.settings, false);
 
     window.addEventListener('resize', () => this.resize());

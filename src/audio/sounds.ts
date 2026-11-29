@@ -1,3 +1,4 @@
+import { CONFIG } from '../config';
 import type { OrdnanceId, WeaponId } from '../gunship/weaponDefs';
 import type { Bus } from './mix';
 
@@ -66,8 +67,7 @@ export type UiSoundId =
   | 'uiHover'
   | 'uiScreen'
   | 'uiStamp'
-  | 'uiType'
-  | 'uiTypeStrike';
+  | 'uiBootOk';
 
 /** The radio (M9): squelch on the outside net, a click on the crew intercom. */
 export type RadioSoundId = 'squelchOpen' | 'squelchClose' | 'intercom';
@@ -264,31 +264,14 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
     thumpEnd: 48,
     click: { gain: 0.1, hz: 900 },
   },
-  // The self-test's teleprinter (user idea): a dry tick per frame while characters type, and
-  // a heavier strike with a low knock as each status prints.
-  uiType: {
-    duration: 0.018,
-    noiseGain: 0.5,
-    filter: 'bandpass',
-    q: 1.2,
-    cutoffStart: 4200,
-    cutoffEnd: 3000,
-    thumpGain: 0,
-    thumpStart: 0,
-    thumpEnd: 0,
-    click: { gain: 0.07, hz: 3200 },
-  },
-  uiTypeStrike: {
-    duration: 0.09,
-    noiseGain: 0.55,
-    filter: 'bandpass',
-    q: 0.9,
-    cutoffStart: 2800,
-    cutoffEnd: 1200,
-    thumpGain: 0.16,
-    thumpStart: 220,
-    thumpEnd: 110,
-    click: { gain: 0.14, hz: 1600 },
+  // The self-test's status beep (user: "a digital sound" instead of the typewriter): a short
+  // rising two-tone confirm as each status prints. The typing itself is `dataBlipHz` blips.
+  uiBootOk: {
+    ...silent(0.09),
+    tones: [
+      { hz: 1320, at: 0, seconds: 0.035, gain: 0.05, wave: 'square' },
+      { hz: 1980, at: 0.045, seconds: 0.04, gain: 0.05, wave: 'square' },
+    ],
   },
   // Radio (M9): the outside net opens with a short burst of static and a key click, and
   // closes with the longer "kssht" tail; the crew intercom is just a soft click.
@@ -372,4 +355,19 @@ export const STRIKE_MIN_VOLUME = 0.8;
 export function impactVolume(distanceToAim: number, weapon?: OrdnanceId): number {
   const v = Math.max(0.25, 1 - distanceToAim / 667);
   return weapon === 'gunrun' || weapon === 'bomb' ? Math.max(STRIKE_MIN_VOLUME, v) : v;
+}
+
+/** A shuffled walk over six pitch slots: every slot, no slot twice in a row (wrapping too). */
+const BLIP_ORDER = [0, 3, 1, 4, 2, 5, 1, 3, 0, 5, 2, 4] as const;
+
+/**
+ * The pitch of the `i`-th blip while the self-test types (a data stream, not a melody): the
+ * configured pitches walked in a shuffled order, so consecutive blips jump around.
+ */
+export function dataBlipHz(
+  i: number,
+  pitches: readonly number[] = CONFIG.menuAudio.bootBlipHz,
+): number {
+  const slot = BLIP_ORDER[((i % BLIP_ORDER.length) + BLIP_ORDER.length) % BLIP_ORDER.length];
+  return pitches[slot % pitches.length];
 }
