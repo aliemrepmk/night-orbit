@@ -12,8 +12,11 @@ import type { Vec2, ZoneId } from '../world/mapTypes';
 /** `PILOT`: LANTERN 2-1's pilot (M8+ Phase E: hull damage, engines). */
 export type Speaker = 'FCO' | 'NAV' | 'PILOT' | 'RIDGEBACK' | 'KESTREL';
 
-/** Radio priorities (PLAN.md §7.15): story > warnings > reactive chatter. */
-export type Priority = 1 | 2 | 3;
+/**
+ * Radio priorities (PLAN.md §7.15): story (3) > warnings (2) > reactive chatter (1). Urgent (4,
+ * M11): time-critical calls (a missile launch, danger close) cut in on whatever is on air.
+ */
+export type Priority = 1 | 2 | 3 | 4;
 
 export type Condition =
   /** Seconds since the phase started. */

@@ -1,3 +1,4 @@
+import { speechBounds } from './voiceTrim';
 import { CONFIG } from '../config';
 import { engineFrequencies, engineMix, type EngineMode, type EngineTune } from './engineDrone';
 import { BUSES, busGains, type Bus, type Volumes } from './mix';
@@ -335,33 +336,50 @@ export class AudioEngine {
     return this.ctx ? this.ctx.decodeAudioData(data) : null;
   }
 
+  /** Speech start / end per clip (its leading and trailing silence trimmed), cached. */
+  private readonly bounds = new WeakMap<AudioBuffer, { start: number; end: number }>();
+
   /**
-   * Plays a recorded radio line on the radio bus through a radio voice: band-limited to
-   * ~300–3400 Hz with a little drive, like a headset over the net. Stops the last one.
+   * Plays a recorded radio line on the radio bus through a radio voice: band-limited, driven
+   * and compressed, harsher on the outside net than on the intercom. The clip's silence is
+   * skipped. Returns the seconds of speech (0 if it could not play). Stops the last one.
    */
-  playVoice(buffer: AudioBuffer): void {
+  playVoice(buffer: AudioBuffer, outsideNet: boolean): number {
     const { ctx, buses } = this;
-    if (!ctx || !buses || ctx.state !== 'running') return;
+    if (!ctx || !buses || ctx.state !== 'running') return 0;
     this.stopVoice();
     const V = CONFIG.voice;
+    const net = outsideNet ? V.outside : V.intercom;
+    let b = this.bounds.get(buffer);
+    if (!b) {
+      b = speechBounds(buffer.getChannelData(0), buffer.sampleRate);
+      this.bounds.set(buffer, b);
+    }
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = V.lowCut;
+    hp.frequency.value = net.lowCut;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = V.highCut;
+    lp.frequency.value = net.highCut;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = V.compressThreshold;
+    comp.ratio.value = V.compressRatio;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.1;
     const drive = ctx.createWaveShaper();
-    drive.curve = softClip(V.drive);
+    drive.curve = softClip(net.drive);
     const g = ctx.createGain();
     g.gain.value = V.gain;
-    src.connect(hp).connect(lp).connect(drive).connect(g).connect(buses.radio);
+    src.connect(hp).connect(lp).connect(comp).connect(drive).connect(g).connect(buses.radio);
     src.onended = () => {
       if (this.voice === src) this.voice = null;
     };
-    src.start();
+    const length = b.end - b.start;
+    src.start(0, b.start, length);
     this.voice = src;
+    return length;
   }
 
   stopVoice(): void {

@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { AudioEngine } from '../audio/AudioEngine';
 import { engineTune } from '../audio/engineDrone';
 import { impactVolume } from '../audio/sounds';
-import { wireSounds } from '../audio/soundMap';
+import { OUTSIDE_NET, wireSounds } from '../audio/soundMap';
 import { Explosions } from '../combat/Explosions';
 import { CONFIG } from '../config';
 import { Effects } from '../fx/Effects';
@@ -1191,8 +1191,8 @@ export class Game {
     const radio = this.host.radio;
     const start = (b: AudioBuffer) => {
       if (radio.current?.text !== text || !this.flow.playing) return; // the line already ended
-      this.audio.playVoice(b);
-      radio.holdFor(b.duration + CONFIG.voice.tail);
+      const speech = this.audio.playVoice(b, OUTSIDE_NET.has(speaker));
+      if (speech > 0) radio.holdFor(speech + CONFIG.voice.tail);
     };
     const cached = this.voices.cached(key);
     if (cached) start(cached);

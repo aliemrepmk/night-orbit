@@ -139,7 +139,7 @@ export const POOLS: Readonly<Record<PoolId, Pool>> = {
   },
   dangerClose: {
     speaker: 'FCO',
-    priority: 2,
+    priority: 4,
     cooldown: 6,
     lines: [
       'Watch it. That was close to Ridgeback.',
@@ -152,7 +152,7 @@ export const POOLS: Readonly<Record<PoolId, Pool>> = {
   },
   strikeDangerClose: {
     speaker: 'FCO',
-    priority: 2,
+    priority: 4,
     cooldown: 4,
     lines: [
       "That strike's danger close to Ridgeback. Your call, Lantern.",
@@ -318,7 +318,7 @@ export const POOLS: Readonly<Record<PoolId, Pool>> = {
   },
   missileLaunch: {
     speaker: 'FCO',
-    priority: 2,
+    priority: 4,
     cooldown: 3,
     lines: [
       'Missile launch! Flares, flares!',

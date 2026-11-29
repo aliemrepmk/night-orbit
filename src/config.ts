@@ -683,13 +683,16 @@ export const CONFIG = {
 
   /** Recorded radio voices (M11 Phase F): the radio filter they play through. */
   voice: {
-    lowCut: 300,
-    highCut: 3400,
-    /** Soft-clip drive, 0 = clean. */
-    drive: 0.25,
-    gain: 0.9,
-    /** Extra seconds a line stays on air after its clip ends. */
-    tail: 0.25,
+    /** The crew intercom (FCO, NAV): a headset, band-limited and lightly driven. */
+    intercom: { lowCut: 350, highCut: 3200, drive: 0.35 },
+    /** The outside net (Ridgeback, Kestrel 6, the pilot's calls): a harsher, narrower radio. */
+    outside: { lowCut: 550, highCut: 2600, drive: 0.7 },
+    /** A compressor flattens the delivery the way radio audio does (less "conversation"). */
+    compressThreshold: -28,
+    compressRatio: 8,
+    gain: 1.1,
+    /** Seconds a line stays on air after its speech ends (the clip's own silence is trimmed). */
+    tail: 0.15,
   },
 
   /** The FCO's target callout on `C` (M11 Phase C). */

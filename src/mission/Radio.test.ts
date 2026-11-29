@@ -113,3 +113,34 @@ describe('Radio.holdFor (M11 Phase F: a recorded clip longer than the text time)
     expect(r.current?.text).toBe('Hi.');
   });
 });
+
+describe('Radio: urgent calls (M11, voice-over play test: the missile call came late)', () => {
+  it('a missile launch cuts in on a story line, which is said again right after', () => {
+    const r = new Radio();
+    const keys: string[] = [];
+    r.onKey = (on, l) => keys.push(`${on ? 'on' : 'off'}:${l.text}`);
+    r.say('NAV', 'A long story line about the village.', 3);
+    r.say('NAV', 'Next story line.', 3);
+    r.update(0.5);
+    r.say('FCO', 'Launch!', 4);
+    expect(r.current?.text).toBe('Launch!');
+    expect(keys).toEqual([
+      'on:A long story line about the village.',
+      'off:A long story line about the village.',
+      'on:Launch!',
+    ]);
+    for (let t = 0; t < 30 && r.current?.text !== 'A long story line about the village.'; t += 0.1)
+      r.update(0.1);
+    expect(r.current?.text).toBe('A long story line about the village.'); // before "Next story line."
+  });
+
+  it('cut chatter is dropped, and urgent waits for nothing', () => {
+    const r = new Radio();
+    r.say('FCO', 'Target down.', 1);
+    r.say('FCO', 'Danger close!', 4);
+    expect(r.current?.text).toBe('Danger close!');
+    for (let t = 0; t < 30; t += 0.1) r.update(0.1);
+    expect(r.current).toBeNull();
+    expect(r.waiting).toBe(0);
+  });
+});

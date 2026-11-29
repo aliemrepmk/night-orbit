@@ -30,6 +30,8 @@ export class Radio {
   left = 0;
   private readonly queue: Queued[] = [];
   private seq = 0;
+  /** Lines cut by an urgent call, put back first in line (negative `seq`). */
+  private requeued = 0;
   /** Seconds of silence left before the next line may start. */
   private silence = 0;
   /** Called when a line goes on air. */
@@ -52,7 +54,16 @@ export class Radio {
   say(speaker: Speaker, text: string, priority: Priority): void {
     const line: Queued = { speaker, text, priority, waited: 0, seq: this.seq++ };
     this.queue.push(line);
-    if (this.current && this.current.priority === 1 && priority > 1) {
+    if (priority === 4 && this.current && this.current.priority < 4) {
+      // Urgent (M11): cut in now. A cut story line or warning goes back to the front of the
+      // queue and is said again afterwards (chatter is just dropped).
+      const cut = this.current;
+      if (cut.priority > 1) this.queue.push({ ...cut, waited: 0, seq: -++this.requeued });
+      this.onKey(false, cut);
+      this.current = null;
+      this.left = 0;
+      this.silence = 0;
+    } else if (this.current && this.current.priority === 1 && priority > 1) {
       // Story and warnings cut off chatter.
       this.onKey(false, this.current);
       this.current = null;
