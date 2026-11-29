@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-29 (M11)_
+_Last updated: 2026-11-29 (M11, menu audio)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -1170,6 +1170,9 @@ _(Fill in after testing.)_
 | 2026-11-28 | M11 D villagers (Claude, Chrome + bot) | Villagers walk door to door in a quiet village and are all indoors once the village fight starts; at 25 mm a villager is a few pixels | Made villagers read cooler (0.68) so they can be told apart; balance: sharp 30/30, average 30/30 (was 29/30) |
 | 2026-11-28 | M11 E kill cam (Claude, Chrome) | Gun run: corner window HAMMER 1-1 · GUN CAM shows the strip of hits; bomb: SABRE 2-2 · POD; `V` held swaps (main = pod, corner = LANTERN 2-1 · SENSOR, reticle hidden); 60 FPS, GPU 7.5–7.7 ms, 84–93 calls | Arrows keep out of the window while it is up |
 | 2026-11-28 | M11 F voice playback (Claude, Chrome) | A temporary clip (macOS `say`, not committed) for the first FCO line: played through the radio filter (5.98 s), line held on air past its 5.67 s text time | No ElevenLabs clips yet (needs the user's key and voices) |
+| 2026-11-29 | M11 F voices: tone (user) | Stock voices sounded casual; late missile call | eleven_v3 delivery tags + American accent; Kestrel recast as Adam; urgent cut-in, clip trim, harsher radio chain |
+| 2026-11-29 | M11 F end of mission (user) | Last line ("wheels up") cut off by the score screen | Score screen waits for story lines (max 12 s); Chrome: screen 4.8 s after the line |
+| 2026-11-29 | Menu audio + all 246 clips (user) | "Everything seems good" | Clips committed |
 
 ## 7. How to resume in a new session
 
