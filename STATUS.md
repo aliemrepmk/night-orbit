@@ -1187,6 +1187,7 @@ _(Fill in after testing.)_
 | 2026-11-29 | M11 F voices: tone (user) | Stock voices sounded casual; late missile call | eleven_v3 delivery tags + American accent; Kestrel recast as Adam; urgent cut-in, clip trim, harsher radio chain |
 | 2026-11-29 | M11 F end of mission (user) | Last line ("wheels up") cut off by the score screen | Score screen waits for story lines (max 12 s); Chrome: screen 4.8 s after the line |
 | 2026-11-29 | Menu audio + all 246 clips (user) | "Everything seems good" | Clips committed |
+| 2026-11-29 | Intro page + military self-test sound (user) | "Seems and sounds good" | None |
 
 ## 7. How to resume in a new session
 
