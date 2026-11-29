@@ -1077,7 +1077,7 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     as `<tag> <line>`: `urgent` if the line has a `!`, `calm` otherwise, per-speaker overrides in
     `voice.config.json` (`voicePrompt`). Tags only shape the reading: subtitle and clip name stay
     the plain line. The manifest's `sent` map stamps each clip with model|voice|prompt; a changed
-    stamp re-records it. Tags are counted as billed characters: 228 lines ≈ 13,100 characters.
+    stamp re-records it. Tags are counted as billed characters: 228 lines ≈ 16,900 characters (every tag also asks for an American accent: user, 2026-11-29).
 
 ---
 

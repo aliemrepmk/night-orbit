@@ -14,18 +14,18 @@
     "speed": 1.1
   },
   "tags": {
-    "calm": "[calm, clipped]",
-    "urgent": "[urgent]",
+    "calm": "[American accent, calm, clipped]",
+    "urgent": "[American accent, urgent]",
     "speakers": {
       "RIDGEBACK": {
-        "calm": "[terse, breathing hard]",
-        "urgent": "[shouting]"
+        "calm": "[American accent, terse, breathing hard]",
+        "urgent": "[American accent, shouting]"
       },
       "KESTREL": {
-        "urgent": "[shouting]"
+        "urgent": "[American accent, shouting]"
       },
       "PILOT": {
-        "urgent": "[strained]"
+        "urgent": "[American accent, strained]"
       }
     }
   }
