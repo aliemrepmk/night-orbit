@@ -483,6 +483,11 @@
   letter-spacing: 0.06em;
 }
 
+.bootlog .power {
+  color: var(--go);
+  letter-spacing: 0.12em;
+}
+
 .bootline {
   display: flex;
   gap: 12px;

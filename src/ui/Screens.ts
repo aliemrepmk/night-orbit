@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { buildBriefing, type Briefing } from '../mission/briefing';
 import type { MapData } from '../world/mapTypes';
-import { BOOT_BARS, BOOT_LINES, bootLineText, bootState } from './bootSequence';
+import { BOOT_BARS, BOOT_LINES, bootLineText, bootState, bootTypedText } from './bootSequence';
 import { briefingMap, briefingSvg, fitViewBoxText, type Box } from './briefingMap';
 import { CONTROL_GROUPS } from './controls';
 import { abortKeys } from './reports';
@@ -21,6 +21,8 @@ import { softKeyFor, stepFocus, type SoftKey } from './softKeys';
 
 /** Button actions the game reacts to. */
 export type ScreenButton =
+  /** Boot: the first key or click powers the computer on (and lets the browser play sound). */
+  | 'powerOn'
   | 'continue'
   | 'begin'
   | 'deploy'
@@ -145,6 +147,8 @@ export class Screens {
   onSettings: (s: Settings) => void = () => {};
   /** The keyboard moved the focus (a soft tick). */
   onFocusMove: () => void = () => {};
+  /** The self-test typed more characters (`status` false) or printed a status (`true`). */
+  onBootType: (status: boolean) => void = () => {};
   /** The mouse moved onto a different button (a fainter tick, M11+). */
   onHover: () => void = () => {};
   private hovered: Element | null = null;
@@ -163,6 +167,11 @@ export class Screens {
   private retryFrom: string | null = null;
   private bootStart = 0;
   private bootDone = false;
+  /** The self-test waits for a first key or click (browsers allow sound only after one). */
+  private powered = false;
+  private bootTyped = 0;
+  private bootLines = 0;
+  private bootRender = '';
   private missionSeconds: number | null = null;
 
   constructor(
@@ -240,6 +249,7 @@ export class Screens {
       if (state === 'boot') {
         this.bootStart = performance.now();
         this.bootDone = false;
+        this.powered = false;
       }
       if (state === 'briefing') {
         this.para = 0;
@@ -555,18 +565,49 @@ export class Screens {
     if (this.state === 'boot') this.renderBoot();
   }
 
+  /** The first key or click on the boot screen: the self-test starts, sound with it. */
+  private powerOn(): void {
+    this.powered = true;
+    this.bootStart = performance.now();
+    this.bootTyped = 0;
+    this.bootLines = 0;
+    this.onButton('powerOn');
+    // Type at frame rate (the 100 ms tick is too coarse for a typewriter).
+    const frame = () => {
+      if (this.state !== 'boot' || this.bootDone) return;
+      this.renderBoot();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   private renderBoot(): void {
-    const s = bootState((performance.now() - this.bootStart) / 1000);
     const log = this.el('bootLog');
-    if (log.childElementCount !== s.lines) {
-      log.innerHTML =
-        BOOT_LINES.slice(0, s.lines)
-          .map((l) => {
-            const t = bootLineText(l);
-            return `<div class="bootline"><span class="lbl">${esc(t.label)} <span class="dim">${t.dots}</span></span><span class="${l.status === 'OK' ? '' : 'tone-go'}">${esc(l.status)}</span></div>`;
-          })
-          .join('') + (s.done ? '' : '<div class="cursor blink">█</div>');
+    if (!this.powered) {
+      const html = '<div class="power blink">▶ PRESS ANY KEY OR CLICK · POWER ON</div>';
+      if (this.bootRender !== html) log.innerHTML = this.bootRender = html;
+      return;
     }
+    const s = bootState((performance.now() - this.bootStart) / 1000);
+    const done = BOOT_LINES.slice(0, s.lines).map((l) => {
+      const t = bootLineText(l);
+      return `<div class="bootline"><span class="lbl">${esc(t.label)} <span class="dim">${t.dots}</span></span><span class="${l.status === 'OK' ? '' : 'tone-go'}">${esc(l.status)}</span></div>`;
+    });
+    let typing = '';
+    if (s.lines < BOOT_LINES.length) {
+      const l = BOOT_LINES[s.lines];
+      const shown = bootTypedText(l).slice(0, s.typed);
+      const label = shown.slice(0, l.label.length);
+      const dots = shown.slice(l.label.length);
+      typing = `<div class="bootline"><span class="lbl">${esc(label)}<span class="dim">${dots}</span><span class="cursor blink">█</span></span><span></span></div>`;
+    }
+    const html = done.join('') + typing;
+    if (html !== this.bootRender) log.innerHTML = this.bootRender = html;
+    // The typewriter: a click while characters appear, a strike as each status prints.
+    if (s.lines > this.bootLines) this.onBootType(true);
+    else if (s.typedTotal > this.bootTyped) this.onBootType(false);
+    this.bootTyped = s.typedTotal;
+    this.bootLines = s.lines;
     s.bars.forEach((b, i) => {
       const bar = this.el(`bootBar${i}`);
       bar.style.width = `${Math.round(b * 100)}%`;
@@ -747,8 +788,10 @@ export class Screens {
       );
     }
     // The boot screen skips on any click; the whole title screen is a "click to begin" button.
-    if (this.state === 'boot') this.press('continue');
-    else if (this.state === 'title' && !target.closest('button')) this.press('begin');
+    if (this.state === 'boot') {
+      if (!this.powered) this.powerOn();
+      else this.press('continue');
+    } else if (this.state === 'title' && !target.closest('button')) this.press('begin');
   }
 
   private key(e: KeyboardEvent): void {
@@ -756,7 +799,8 @@ export class Screens {
     if (e.code === 'F1' || e.code === 'F5' || e.code === 'F12' || e.code === 'Tab') return;
     if (this.state === 'boot') {
       e.preventDefault();
-      this.press('continue');
+      if (!this.powered) this.powerOn();
+      else this.press('continue');
       return;
     }
     const arrow = e.code.startsWith('Arrow') ? e.code.slice(5) : null;

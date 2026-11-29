@@ -523,8 +523,10 @@ export const CONFIG = {
     gridCols: 10,
     gridRows: 6,
     /** Boot sequence: one status line every `bootLineSeconds`; it ends `bootHoldSeconds` later. */
-    bootLineSeconds: 0.22,
+    bootLineSeconds: 0.26,
     bootHoldSeconds: 0.4,
+    /** The share of a line's time spent typing its text (the status prints at the end). */
+    bootTypeShare: 0.7,
     /** The scanline wipe when a screen changes (ms; off with prefers-reduced-motion). */
     wipeMs: 160,
     /** Radio lines kept for the HOLD screen's comms log. */

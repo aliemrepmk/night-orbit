@@ -65,7 +65,9 @@ export type UiSoundId =
   | 'uiBack'
   | 'uiHover'
   | 'uiScreen'
-  | 'uiStamp';
+  | 'uiStamp'
+  | 'uiType'
+  | 'uiTypeStrike';
 
 /** The radio (M9): squelch on the outside net, a click on the crew intercom. */
 export type RadioSoundId = 'squelchOpen' | 'squelchClose' | 'intercom';
@@ -261,6 +263,32 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
     thumpStart: 130,
     thumpEnd: 48,
     click: { gain: 0.1, hz: 900 },
+  },
+  // The self-test's teleprinter (user idea): a dry tick per frame while characters type, and
+  // a heavier strike with a low knock as each status prints.
+  uiType: {
+    duration: 0.018,
+    noiseGain: 0.5,
+    filter: 'bandpass',
+    q: 1.2,
+    cutoffStart: 4200,
+    cutoffEnd: 3000,
+    thumpGain: 0,
+    thumpStart: 0,
+    thumpEnd: 0,
+    click: { gain: 0.07, hz: 3200 },
+  },
+  uiTypeStrike: {
+    duration: 0.09,
+    noiseGain: 0.55,
+    filter: 'bandpass',
+    q: 0.9,
+    cutoffStart: 2800,
+    cutoffEnd: 1200,
+    thumpGain: 0.16,
+    thumpStart: 220,
+    thumpEnd: 110,
+    click: { gain: 0.14, hz: 1600 },
   },
   // Radio (M9): the outside net opens with a short burst of static and a key click, and
   // closes with the longer "kssht" tail; the crew intercom is just a soft click.

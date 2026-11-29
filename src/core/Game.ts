@@ -266,6 +266,7 @@ export class Game {
     this.screens.onSettings = (s) => this.applySettings(s, true);
     this.screens.onFocusMove = () => this.audio.beep(1700, 0.018, 0.035);
     this.screens.onHover = () => this.audio.play('uiHover');
+    this.screens.onBootType = (status) => this.audio.play(status ? 'uiTypeStrike' : 'uiType');
     this.applySettings(this.settings, false);
 
     window.addEventListener('resize', () => this.resize());
@@ -420,6 +421,8 @@ export class Game {
         this.screens.setLockHint('');
         this.input.requestLock();
         break;
+      case 'powerOn':
+        break; // the click above unlocked the audio: the self-test types with sound
       case 'continue':
         this.go('continue');
         break;
