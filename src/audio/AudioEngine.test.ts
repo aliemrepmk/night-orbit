@@ -346,15 +346,19 @@ describe('AudioEngine radio battle sounds (user idea, 2026-11-29)', () => {
   });
 });
 
-describe('self-test blips (user: "a digital sound" instead of a typewriter)', () => {
-  it('step through every configured pitch and never repeat one back to back', () => {
-    const p = CONFIG.menuAudio.bootBlipHz;
+describe('self-test warble (user: "more military style": radio teletype)', () => {
+  it('keys between the mark and space tones only, 170 Hz apart, using both', () => {
+    const [mark, space] = CONFIG.menuAudio.rttyHz;
+    expect(space - mark).toBe(170);
     const seen = new Set<number>();
     for (let i = 0; i < 60; i++) {
+      expect([mark, space]).toContain(dataBlipHz(i));
       seen.add(dataBlipHz(i));
-      expect(p).toContain(dataBlipHz(i));
-      if (i > 0) expect(dataBlipHz(i)).not.toBe(dataBlipHz(i - 1));
     }
-    expect(seen.size).toBe(p.length);
+    expect(seen.size).toBe(2);
+  });
+  it('the status call is two equal 1 kHz beeps', () => {
+    const t = SOUNDS.uiBootOk.tones ?? [];
+    expect(t.map((x) => x.hz)).toEqual([1000, 1000]);
   });
 });

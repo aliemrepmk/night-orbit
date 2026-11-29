@@ -266,13 +266,14 @@ export class Game {
     this.screens.onSettings = (s) => this.applySettings(s, true);
     this.screens.onFocusMove = () => this.audio.beep(1700, 0.018, 0.035);
     this.screens.onHover = () => this.audio.play('uiHover');
-    // The self-test (user: "a digital sound"): a data blip per frame of typing, a confirm per status.
+    // The self test (user: "more military style"): a radio-teletype warble while it types, an
+    // avionics double beep per status.
     let blip = 0;
     this.screens.onBootType = (status) => {
       if (status) this.audio.play('uiBootOk');
       else {
         const m = CONFIG.menuAudio;
-        this.audio.beep(dataBlipHz(blip++), m.bootBlipSeconds, m.bootBlipGain);
+        this.audio.beep(dataBlipHz(blip++), m.bootBlipSeconds, m.bootBlipGain, 'sine');
       }
     };
     this.applySettings(this.settings, false);

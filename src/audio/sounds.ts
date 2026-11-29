@@ -264,13 +264,14 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
     thumpEnd: 48,
     click: { gain: 0.1, hz: 900 },
   },
-  // The self-test's status beep (user: "a digital sound" instead of the typewriter): a short
-  // rising two-tone confirm as each status prints. The typing itself is `dataBlipHz` blips.
+  // The self test's status call (user: "more military style"): two short, equal 1 kHz beeps,
+  // like an avionics test tone, as each status prints. The typing is the `dataBlipHz` warble.
   uiBootOk: {
-    ...silent(0.09),
+    ...silent(0.13),
+    click: { gain: 0.06, hz: 1200 },
     tones: [
-      { hz: 1320, at: 0, seconds: 0.035, gain: 0.05, wave: 'square' },
-      { hz: 1980, at: 0.045, seconds: 0.04, gain: 0.05, wave: 'square' },
+      { hz: 1000, at: 0, seconds: 0.045, gain: 0.045, wave: 'square' },
+      { hz: 1000, at: 0.08, seconds: 0.045, gain: 0.045, wave: 'square' },
     ],
   },
   // Radio (M9): the outside net opens with a short burst of static and a key click, and
@@ -357,17 +358,18 @@ export function impactVolume(distanceToAim: number, weapon?: OrdnanceId): number
   return weapon === 'gunrun' || weapon === 'bomb' ? Math.max(STRIKE_MIN_VOLUME, v) : v;
 }
 
-/** A shuffled walk over six pitch slots: every slot, no slot twice in a row (wrapping too). */
-const BLIP_ORDER = [0, 3, 1, 4, 2, 5, 1, 3, 0, 5, 2, 4] as const;
+/** The keyed bits the warble walks through (a fixed, irregular pattern, like a real signal). */
+const RTTY_BITS = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1] as const;
 
 /**
- * The pitch of the `i`-th blip while the self-test types (a data stream, not a melody): the
- * configured pitches walked in a shuffled order, so consecutive blips jump around.
+ * The pitch of the `i`-th blip while the self test types (user: "more military style"): radio
+ * teletype, frequency-shift keyed between a mark and a space tone (`menuAudio.rttyHz`, 170 Hz
+ * apart), so the typing is the warble of a military RTTY link rather than a melody.
  */
 export function dataBlipHz(
   i: number,
-  pitches: readonly number[] = CONFIG.menuAudio.bootBlipHz,
+  pitches: readonly number[] = CONFIG.menuAudio.rttyHz,
 ): number {
-  const slot = BLIP_ORDER[((i % BLIP_ORDER.length) + BLIP_ORDER.length) % BLIP_ORDER.length];
-  return pitches[slot % pitches.length];
+  const bit = RTTY_BITS[((i % RTTY_BITS.length) + RTTY_BITS.length) % RTTY_BITS.length];
+  return pitches[bit % pitches.length];
 }

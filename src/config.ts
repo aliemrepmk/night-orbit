@@ -514,10 +514,11 @@ export const CONFIG = {
     hissGain: 0.007,
     /** The grade stamp lands this long after the score screen appears (ms; CSS uses it too). */
     stampDelayMs: 520,
-    /** The self-test's typing blips (Hz, square wave): one per frame while characters appear. */
-    bootBlipHz: [1480, 1760, 2093, 2349, 2637, 3136] as readonly number[],
-    bootBlipSeconds: 0.012,
-    bootBlipGain: 0.018,
+    /** The self test's typing: a radio-teletype warble, mark and space tones (Hz, 170 apart), one
+     * blip per frame, long enough to overlap into a continuous signal. */
+    rttyHz: [2125, 2295] as readonly number[],
+    bootBlipSeconds: 0.02,
+    bootBlipGain: 0.035,
   },
 
   /** Player settings (M8): defaults and ranges; saved in localStorage when it is available. */

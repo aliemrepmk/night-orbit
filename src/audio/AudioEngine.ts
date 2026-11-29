@@ -305,12 +305,12 @@ export class AudioEngine {
   }
 
   /** A short square-wave beep (the missile warning tone, M8+ Phase E). */
-  beep(hz: number, seconds: number, volume = 0.12): void {
+  beep(hz: number, seconds: number, volume = 0.12, wave: OscillatorType = 'square'): void {
     const { ctx, buses } = this;
     if (!ctx || !buses || ctx.state !== 'running') return;
     const t0 = ctx.currentTime;
     const osc = ctx.createOscillator();
-    osc.type = 'square';
+    osc.type = wave;
     osc.frequency.value = hz;
     const g = ctx.createGain();
     g.gain.setValueAtTime(volume, t0);

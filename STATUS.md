@@ -1097,14 +1097,14 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     0.306 without (ducked, not louder). Kestrel 6 too (user, same day) while it is low at the LZ
     (`battleMic`: `exposed`, under fire = its own `underFire`); Chrome: landed under fire, 6 shots under
     its line, a mortar round at 25 m boomed, one at 400 m stayed silent.
-96. **Self-test typing sound + power-on gate (user idea, 2026-11-29).** Browsers play no sound before a
-    first key or click, and the self-test was the first screen, so it now waits on "PRESS ANY KEY OR
-    CLICK · POWER ON"; that press unlocks audio and starts the test (a second press still skips).
-    Each line types character by character (`bootState.typed`, `bootTypeShare` 0.7 of a 0.26 s
-    line; the whole test ≈2.7 s) with a digital blip per frame (user swapped the typewriter for "a
-    digital sound": square-wave `beep`s walking six pitches, `dataBlipHz`, `menuAudio.bootBlip*`)
-    and a rising two-tone confirm as each status prints (`uiBootOk`). Chrome: 110 blips over all six
-    pitches, 9 confirms.
+96. **Intro page + self-test sound (user ideas, 2026-11-29).** Browsers play no sound before a first
+    key or click, so the game opens on an `intro` page ("CLICK OR PRESS ANY KEY TO POWER ON", flow
+    `intro → powerOn → boot`); that press unlocks audio and the self test starts at once. Each line
+    types character by character (`bootState.typed`, `bootTypeShare` 0.7 of a 0.26 s line; ≈2.7 s
+    in all). Sound (typewriter → "digital" → user: "more military style"): a radio-teletype warble,
+    sine blips keyed between mark and space tones 2125/2295 Hz (`dataBlipHz`, `menuAudio.rttyHz`),
+    and two equal 1 kHz avionics beeps as each status prints (`uiBootOk`). Chrome: intro → boot on
+    click, 117 blips on both tones, 9 double beeps, Enter → title.
 
 ---
 
