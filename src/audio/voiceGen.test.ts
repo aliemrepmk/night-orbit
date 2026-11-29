@@ -9,11 +9,12 @@ import {
 import { join } from 'node:path';
 import { describe, it } from 'vitest';
 import type { Speaker } from '../mission/missionTypes';
-import { allVoiceLines } from './voiceLines';
+import { allVoiceLines, sampleLines } from './voiceLines';
 
 /**
  * The voice-over generator (M11 Phase F). Not part of `npm run check`: run
  *   npm run voice:dry   → how many lines and characters (the ElevenLabs cost), no network
+ *   npm run voice:sample → records only 15 lines, spread over the five speakers (a test batch)
  *   npm run voice       → records every line that has no clip yet into public/voice/
  * Voices, model and settings are in `voice.config.json` (one ElevenLabs voice id per speaker).
  * The API key is read from ELEVENLABS_API_KEY or `.env.local` (git-ignored); it never ships.
@@ -69,12 +70,16 @@ describe.skipIf(!MODE)('voice-over generator', () => {
         .filter((f) => f.endsWith('.mp3'))
         .map((f) => f.slice(0, -4)),
     );
-    const missing = [...lines].filter(([k]) => !have.has(k));
+    const limit = Number(process.env.VOICE_LIMIT ?? 0);
+    const all = [...lines].filter(([k]) => !have.has(k));
+    // VOICE_LIMIT (npm run voice:sample): a small batch spread over every speaker, to test first.
+    const missing = limit > 0 ? sampleLines(all, limit) : all;
     const chars = (l: [string, { text: string }][]) => l.reduce((n, [, v]) => n + v.text.length, 0);
     const bySpeaker: Record<string, number> = {};
     for (const [, l] of lines) bySpeaker[l.speaker] = (bySpeaker[l.speaker] ?? 0) + 1;
     console.log(`${lines.size} lines (${chars([...lines])} characters):`, bySpeaker);
     console.log(`${missing.length} to record (${chars(missing)} characters)`);
+    if (limit > 0) for (const [, l] of missing) console.log(`  ${l.speaker}: ${l.text}`);
     if (MODE === 'dry') return;
 
     const cfg = JSON.parse(

@@ -255,7 +255,8 @@ made **offline** and shipped as files; the game never calls the API and no key s
 1. Put one ElevenLabs voice id per speaker (FCO, NAV, PILOT, RIDGEBACK, KESTREL) in
    [`voice.config.json`](voice.config.json). Model, output format and voice settings are there too.
 2. Put your API key in `.env.local` (git-ignored): `ELEVENLABS_API_KEY=...`.
-3. `npm run voice:dry` prints how many lines and characters would be recorded (about 230 lines,
+3. `npm run voice:sample` records a test batch of 15 lines (3 per speaker, ~850 characters)
+   to hear the voices first; then `npm run voice:dry` prints how many lines and characters would be recorded (about 230 lines,
    9,700 characters); `npm run voice` records every line that has no clip yet into `public/voice/`
    and writes its manifest. Edited lines get new clips; `VOICE_PRUNE=1 npm run voice` deletes clips
    no line uses any more.

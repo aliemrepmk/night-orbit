@@ -16,6 +16,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "balance": "BALANCE=1 vitest run src/mission/balance.test.ts --silent=false",
     "voice": "VOICE=1 vitest run src/audio/voiceGen.test.ts --silent=false",
+    "voice:sample": "VOICE=1 VOICE_LIMIT=15 vitest run src/audio/voiceGen.test.ts --silent=false",
     "voice:dry": "VOICE=dry vitest run src/audio/voiceGen.test.ts --silent=false"
   },
   "dependencies": {

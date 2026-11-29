@@ -43,7 +43,10 @@ describe('VoiceBank (M11 Phase F)', () => {
       decoded++;
       return clip;
     };
-    const [a, b] = await Promise.all([bank.load('0123abcd', decode), bank.load('0123abcd', decode)]);
+    const [a, b] = await Promise.all([
+      bank.load('0123abcd', decode),
+      bank.load('0123abcd', decode),
+    ]);
     expect(a).toBe(clip);
     expect(b).toBe(clip);
     expect(decoded).toBe(1);

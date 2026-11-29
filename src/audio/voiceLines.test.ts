@@ -3,7 +3,7 @@ import { HOST_LINES } from '../mission/MissionHost';
 import { POOLS } from '../mission/lines';
 import { buildMission } from '../mission/missionDef';
 import { rollTwists } from '../mission/twists';
-import { allVoiceLines, voiceKey } from './voiceLines';
+import { allVoiceLines, sampleLines, voiceKey } from './voiceLines';
 
 describe('voice lines (M11 Phase F)', () => {
   const lines = allVoiceLines();
@@ -38,5 +38,20 @@ describe('voice lines (M11 Phase F)', () => {
 
   it('has no key collisions (one clip per line)', () => {
     expect(lines.size).toBeGreaterThan(150);
+  });
+});
+
+describe('sampleLines (the test batch)', () => {
+  it('takes n lines in turn from every speaker, first lines first', () => {
+    const all = [...allVoiceLines()];
+    const s = sampleLines(all, 15);
+    expect(s).toHaveLength(15);
+    expect(new Set(s.map(([, l]) => l.speaker)).size).toBe(5);
+    const firstFco = all.find(([, l]) => l.speaker === 'FCO')!;
+    expect(s[0]).toEqual(firstFco);
+  });
+  it('never more than there are', () => {
+    const two = [...allVoiceLines()].slice(0, 2);
+    expect(sampleLines(two, 15)).toHaveLength(2);
   });
 });

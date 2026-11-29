@@ -60,3 +60,31 @@ export function allVoiceLines(): Map<string, VoiceLine> {
   }
   return out;
 }
+
+/**
+ * A small test batch (`npm run voice:sample`): `n` lines taken in turn from each speaker, in
+ * mission order, so every voice is heard and the first ones play in the opening minutes.
+ */
+export function sampleLines<T extends { speaker: Speaker }>(
+  lines: readonly (readonly [string, T])[],
+  n: number,
+): [string, T][] {
+  const bySpeaker = new Map<Speaker, (readonly [string, T])[]>();
+  for (const l of lines) {
+    const list = bySpeaker.get(l[1].speaker) ?? [];
+    list.push(l);
+    bySpeaker.set(l[1].speaker, list);
+  }
+  const out: [string, T][] = [];
+  for (let i = 0; out.length < n; i++) {
+    let any = false;
+    for (const list of bySpeaker.values()) {
+      if (i < list.length && out.length < n) {
+        out.push([list[i][0], list[i][1]]);
+        any = true;
+      }
+    }
+    if (!any) break;
+  }
+  return out;
+}

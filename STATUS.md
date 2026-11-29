@@ -649,7 +649,8 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 1. **M11 play test by the user** (§3.0b) to sign M11 off. Tune from the feedback (villager
    count / heat, callout radius, kill cam size are in `config.ts`).
 2. **Voice-over needs the user:** an ElevenLabs account, a key in `.env.local`, five voice ids in
-   `voice.config.json`, then `npm run voice:dry` (cost check: 228 lines, ~9.7k characters) and
+   `voice.config.json`, then `npm run voice:sample` (15 test lines, ~850 characters) to hear the
+   voices, `npm run voice:dry` (cost check: 228 lines, ~9.7k characters) and
    `npm run voice`. Commit the clips in `public/voice/` so Pages serves them. Check ElevenLabs'
    terms for the plan used (commercial use, attribution) before publishing.
 3. **Open design questions for the user** (decide before tuning further):
