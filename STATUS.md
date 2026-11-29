@@ -10,33 +10,33 @@ every session.
 
 ## 1. Where we are
 
-| Milestone                               | State                                                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **M0** Project setup                    | ✅ Done                                                                                                             |
-| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)                                                   |
-| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)                                              |
-| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                                                               |
-| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                                                               |
-| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
-| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
-| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                               |
-| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                                                                  |
-| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                                                                  |
-| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed                                           |
-| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed                                                   |
-| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                                                                |
-| **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                                   |
-| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                                    |
-| **M11** Mission depth & presentation    | 🟨 Phases A–F code-complete (2026-11-28); **play test pending (§3.0b)**; voice clips need the user’s ElevenLabs key |
+| Milestone                               | State                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **M0** Project setup                    | ✅ Done                                                                                                 |
+| **M1** Gunship, sensor & terrain        | ✅ Done. Automated tests pass; manual test passed 2026-11-03 (§6)                                       |
+| **M2** Thermal look                     | ✅ Done. Automated tests pass; manual look test passed 2026-11-03 (§6)                                  |
+| **M2+** Night-vision sensor             | ✅ Done. Tests pass; look test passed 2026-11-03 (§6)                                                   |
+| **M3** Weapons, ballistics & explosions | ✅ Done. Tests pass; feel test passed 2026-11-04 (§6)                                                   |
+| **M4** Infantry & friendlies            | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                   |
+| **M5** Enemy AI & vehicles              | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                   |
+| **M5+** Air support                     | ✅ Done. Tests pass; feel test passed 2026-11-05 (§6)                                                   |
+| **M6** The handcrafted map              | ✅ Signed off (look test passed, user, 2026-11-05)                                                      |
+| **M7** Mission scripting & dialogue     | ✅ Signed off (play test passed, user, 2026-11-08)                                                      |
+| **M8** UI screens & settings            | ✅ Signed off (user, 2026-11-09, with the M8+ A + B play test); committed                               |
+| **M8+** Content & threat expansion      | ✅ Signed off (C–F play test passed, user, 2026-11-09); committed                                       |
+| **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                                                    |
+| **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                       |
+| **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                        |
+| **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; committed, not pushed |
 
-**Automated checks (last run):** `npm run check` all green (typecheck, lint, **744 tests in 89 files**, plus the
-balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈832 kB JS, 233 kB gzipped; fonts ≈30 kB
+**Automated checks (last run):** `npm run check` all green (typecheck, lint, **762 tests in 91 files**, plus the
+balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈837 kB JS, 235 kB gzipped; voice clips 5.7 MB, fetched after the first click; fonts ≈30 kB
 woff2 per page load, latin only). GitHub Actions (`.github/workflows/ci.yml`) runs check + build on every push and
 PR, and deploys every green push to `main` to GitHub Pages.
 
 **Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (2026-11-28) is committed locally and not pushed yet** (with the 2026-11-27 handoff and M10 sign-off docs commits). The user pushes manually. Commit-message rules are in `CLAUDE.md`.
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (signed off 2026-11-29), the voice clips and the menu audio are committed locally and not pushed yet.** The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -99,8 +99,8 @@ STATUS.md                  this file
 CLAUDE.md                  short instructions auto-loaded by Claude Code sessions
 index.html                 canvas, HUD root, screen root (starts on the boot screen)
 public/licenses/           M10+: the bundled fonts' SIL OFL licence texts (shipped in dist/)
-public/voice/              M11: recorded radio clips (`<voiceKey>.mp3`) + manifest.json (empty until `npm run voice`)
-voice.config.json          M11: ElevenLabs model, format, settings and one voice id per speaker (ids to fill in)
+public/voice/              M11: 246 recorded clips (`<voiceKey>.mp3`) + manifest.json (keys + what each was recorded with)
+voice.config.json          M11: ElevenLabs model (eleven_v3), format, settings, voice ids and delivery tags
 .env.local                 (git-ignored, not in the repo) ELEVENLABS_API_KEY for `npm run voice`
 public/favicon.svg         the tab icon: the 105 mm reticle brackets (green) and crosshair on console black;
                            favicon-32.png and apple-touch-icon.png (180 px, square) rendered from it
@@ -304,7 +304,7 @@ starts at that phase. F1 also shows the mission phase/step and active cheats.
 
 ## 3. Manual checklists
 
-### 3.0b M11 play test (pending): "retrying, ordering Ridgeback, the callout, the villagers and the kill cam all work and feel right"
+### 3.0b M11 play test (✅ passed, user, 2026-11-29): "retrying, ordering Ridgeback, the callout, the villagers and the kill cam all work and feel right"
 
 Play the live build or `npm run dev` (`?debug=1&phase=village` starts in the village):
 
@@ -647,13 +647,8 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M11 play test by the user** (§3.0b) to sign M11 off. Tune from the feedback (villager
-   count / heat, callout radius, kill cam size are in `config.ts`).
-2. **Voice-over needs the user:** an ElevenLabs account, a key in `.env.local`, five voice ids in
-   `voice.config.json`, then `npm run voice:sample` (15 test lines, ~850 characters) to hear the
-   voices, `npm run voice:dry` (cost check: 228 lines, ~9.7k characters) and
-   `npm run voice`. Commit the clips in `public/voice/` so Pages serves them. Check ElevenLabs'
-   terms for the plan used (commercial use, attribution) before publishing.
+1. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
+2. Optional: radio battle sounds under Ridgeback's voice (in progress 2026-11-29).
 3. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
