@@ -258,7 +258,7 @@ made **offline** and shipped as files; the game never calls the API and no key s
 2. Put your API key in `.env.local` (git-ignored): `ELEVENLABS_API_KEY=...`.
 3. `npm run voice:sample` records a test batch of 15 lines (every speaker, half routine and half
    shouted, ~1,100 characters) to hear the voices first; `npm run voice:dry` prints how many lines
-   and characters would be recorded (228 lines, ~16,900 characters with tags); `npm run voice`
+   and characters would be recorded (246 lines including the menu screens, ~18,200 characters with tags); `npm run voice`
    records them into `public/voice/` and writes its manifest.
 4. The model is `eleven_v3`, which reads audio tags: each line is sent with a delivery tag
    (`tags` in the config), `urgent` for lines with a `!`, `calm` for the rest, with per-speaker

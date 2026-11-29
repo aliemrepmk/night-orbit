@@ -35,6 +35,8 @@ export class AudioEngine {
   private hiss: GainNode | null = null;
   private hissWanted = false;
   private hissAllowed = false;
+  /** The faint static bed under the menu screens (M11+). */
+  private menuBedOn = false;
 
   /** A line on the outside net is on air (static under it) or not. */
   radioHiss(on: boolean): void {
@@ -48,6 +50,18 @@ export class AudioEngine {
     this.applyHiss();
   }
 
+  /** The menu screens' static bed (M11+): a much fainter hiss while any menu is up. */
+  set menuBed(on: boolean) {
+    this.menuBedOn = on;
+    this.applyHiss();
+  }
+
+  /** The static's target level right now: a radio line's, the menu bed's, or 0. */
+  get hissLevel(): number {
+    if (this.hissOn) return RADIO_HISS.gain;
+    return this.menuBedOn ? CONFIG.menuAudio.hissGain : 0;
+  }
+
   /** The static's level right now (0 when off); for tests. */
   get hissOn(): boolean {
     return this.hissWanted && this.hissAllowed;
@@ -56,11 +70,7 @@ export class AudioEngine {
   private applyHiss(): void {
     const { ctx, hiss } = this;
     if (!ctx || !hiss) return;
-    hiss.gain.setTargetAtTime(
-      this.hissOn ? RADIO_HISS.gain : 0,
-      ctx.currentTime,
-      RADIO_HISS.fadeSeconds / 3,
-    );
+    hiss.gain.setTargetAtTime(this.hissLevel, ctx.currentTime, RADIO_HISS.fadeSeconds / 3);
   }
 
   /** The player's master and bus volumes (M9 settings); ramps there quickly. */
@@ -90,7 +100,7 @@ export class AudioEngine {
     for (const b of BUSES) buses[b].gain.value = g[b];
   }
 
-  /** Off (title, briefing), on (flying) or muffled (pause, settings, end screens); ramps there. */
+  /** Off (boot), distant (title, briefing), on (flying) or muffled (pause, settings, end screens); ramps there. */
   setEngineMode(mode: EngineMode): void {
     if (mode === this.engineMode) return;
     this.engineMode = mode;

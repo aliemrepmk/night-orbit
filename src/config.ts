@@ -485,6 +485,18 @@ export const CONFIG = {
     ],
   },
 
+  /** Menu audio (M11+): the crew's voice on the screens, the static bed and the UI sounds. */
+  menuAudio: {
+    /** HOLD is acknowledged on the radio at most this often (s). */
+    pauseVoiceEvery: 45,
+    /** A menu line starts this long after its screen comes up, past the wipe and squelch (ms). */
+    voiceDelayMs: 380,
+    /** The faint static under every menu screen (gain on the radio bus; radio lines use 0.025). */
+    hissGain: 0.007,
+    /** The grade stamp lands this long after the score screen appears (ms; CSS uses it too). */
+    stampDelayMs: 520,
+  },
+
   /** Player settings (M8): defaults and ranges; saved in localStorage when it is available. */
   /** M10+: the mission-systems screens (PLAN.md §10 M10+). */
   ui: {
@@ -559,6 +571,9 @@ export const CONFIG = {
     /** Paused / end screens: the drone continues, muffled. Gain and low-pass cutoff (Hz). */
     muffledGain: 0.4,
     muffledCutoffHz: 160,
+    /** Title and briefing (M11+): the drone far off under the menus, as if heard from the ramp. */
+    distantGain: 0.22,
+    distantCutoffHz: 120,
     /** Seconds to fade in (DEPLOY), to muffle, and to fade out (back to the title). */
     fadeSeconds: 2.5,
     muffleSeconds: 0.4,

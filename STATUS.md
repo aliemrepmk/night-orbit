@@ -63,7 +63,7 @@ M6 and its feedback fixes checked by Claude in Chrome (zone tour in all sensors,
     doors, running inside under fire; −12 points each, the third aborts the mission.
   - **E. Kill cam** (`render/killCam.ts`, `Renderer` inset pass): the strike jet's camera in a
     384×216 corner window while it is in the air; hold `V` to swap.
-  - **F. Voice-over** (`audio/voiceLines.ts`, `VoiceBank.ts`, `voiceGen.test.ts`): 228 lines can be
+  - **F. Voice-over** (`audio/voiceLines.ts`, `VoiceBank.ts`, `voiceGen.test.ts`): 246 lines (228 radio + 18 menu) can be
     recorded offline with ElevenLabs (`npm run voice`); the game plays clips through a radio filter
     and falls back to squelch + subtitle. No clips are recorded yet (needs the user's key and voices).
 
@@ -249,7 +249,8 @@ src/
     soundMap.ts (+test)    M9: which event plays which sound (pure), and the bus wiring
     AudioEngine.ts (+test) WebAudio player on the buses; silent no-op without WebAudio; engine drone, radio static
     engineDrone.ts (+test) M8+: drone mix per mode (off / on / muffled) and pitch + pan from the orbit
-    voiceLines.ts (+test)  M11: every fixed radio line (script under all twists, pools, host) + `voiceKey`
+    voiceLines.ts (+test)  M11: every fixed radio line (script under all twists, pools, host, menus) + `voiceKey`
+    menuLines.ts (+test)   M11+: the crew's lines on the menu screens + `MenuVoice` (which line, when)
     VoiceBank.ts (+test)   M11: the clip manifest, fetch + decode once, background preload
     voiceGen.test.ts       M11: `npm run voice` / `voice:dry`: records missing clips with ElevenLabs
   ui/
@@ -1082,6 +1083,14 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     but a recorded "wheels up" clip queued behind "All aboard" ran past it. The complete screen now
     waits while `Radio.storyPending` (a priority-3+ line on air or queued), at most
     `CONFIG.radio.endHoldMax` (12 s). Chrome: the line aired, the screen came up 4.8 s later.
+94. **Menu audio (M11+, user asked for all three).** (a) Voiced screens: the NAV on the title (once
+    per session) and the briefing, a HOLD acknowledgement (at most every 45 s, rotating), the FCO's
+    verdict by grade on the score screen and a line per fail reason (`menuLines.ts`, 18 lines,
+    ~1,300 characters, recorded with the rest). (b) UI sounds: hover tick, a falling "back" click
+    (BACK / QUIT), a short static burst as each screen comes up, and a stamp thud as the grade
+    stamps on (CSS animation at the same 520 ms delay). (c) Menu bed: the drone `distant` (gain
+    ×0.22, 120 Hz low-pass) on title and briefing, and a faint static (0.007) under every menu.
+    Chrome: every sound fired on its screen, no console errors.
 
 ---
 

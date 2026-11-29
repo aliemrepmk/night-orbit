@@ -286,6 +286,19 @@ describe('AudioEngine radio static (M9)', () => {
     }
   });
 
+  it('menus get a faint static bed, far under a radio line (M11+)', () => {
+    const a = new AudioEngine();
+    expect(a.hissLevel).toBe(0);
+    a.menuBed = true;
+    expect(a.hissLevel).toBeGreaterThan(0);
+    a.radioHiss(true);
+    a.radioAllowed = true;
+    expect(a.hissLevel).toBeGreaterThan(CONFIG.menuAudio.hissGain * 2); // a line's static is louder
+    a.radioHiss(false);
+    a.menuBed = false;
+    expect(a.hissLevel).toBe(0);
+  });
+
   it('plays every sound through the fake context without throwing (all layers)', () => {
     const fake = installFakeAudio();
     try {

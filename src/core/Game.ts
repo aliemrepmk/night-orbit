@@ -50,7 +50,8 @@ import { calloutLine, pickCallout, type CalloutContact } from '../mission/callou
 import { UNIT_WEIGHT } from '../mission/gunnerBot';
 import { describePlace, landmarks } from '../mission/landmarks';
 import { VoiceBank } from '../audio/VoiceBank';
-import { voiceKey } from '../audio/voiceLines';
+import { voiceKey, type VoiceLine } from '../audio/voiceLines';
+import { MenuVoice, type MenuContext } from '../audio/menuLines';
 import type { Speaker } from '../mission/missionTypes';
 import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
@@ -211,6 +212,9 @@ export class Game {
   private killCam: { label: string; swapped: boolean } | null = null;
   /** M11 Phase F: the recorded radio voices (relative to the page, like every asset). */
   private readonly voices = new VoiceBank('voice/');
+  /** The crew on the menu screens (M11+) and what the end screen is about. */
+  private readonly menuVoice = new MenuVoice();
+  private menuContext: MenuContext = {};
   private voicesPreloading = false;
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
   private checkpoint: {
@@ -257,6 +261,7 @@ export class Game {
     this.screens.onButton = (b) => this.button(b);
     this.screens.onSettings = (s) => this.applySettings(s, true);
     this.screens.onFocusMove = () => this.audio.beep(1700, 0.018, 0.035);
+    this.screens.onHover = () => this.audio.play('uiHover');
     this.applySettings(this.settings, false);
 
     window.addEventListener('resize', () => this.resize());
@@ -384,7 +389,7 @@ export class Game {
   private button(b: ScreenButton): void {
     this.audio.unlock(); // browsers allow audio only after a user gesture
     this.preloadVoices();
-    this.audio.play('uiClick');
+    this.audio.play(b === 'back' || b === 'quit' ? 'uiBack' : 'uiClick');
     switch (b) {
       case 'begin':
         this.go('begin');
@@ -826,7 +831,12 @@ export class Game {
       tone: 'go',
     });
     this.screens.setComplete(report, s.kills, line, this.events(), String(this.seed));
+    this.menuContext = { grade: report.grade };
     this.go('complete');
+    // The grade stamp lands (CSS animates it at the same delay).
+    setTimeout(() => {
+      if (this.flow.state === 'complete') this.audio.play('uiStamp');
+    }, CONFIG.menuAudio.stampDelayMs);
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
@@ -1073,6 +1083,7 @@ export class Game {
       String(this.seed),
       offersRetry(cp) ? cp.phase : null,
     );
+    this.menuContext = { reason };
     this.go('fail');
     if (document.pointerLockElement) document.exitPointerLock();
   }
@@ -1212,6 +1223,27 @@ export class Game {
     }
   }
 
+  /** A menu screen's line (M11+): its clip on the crew intercom, if recorded and still on that screen. */
+  private menuLine(line: VoiceLine, screen: string): void {
+    if (!this.settings.voice || !this.audio.ready) return;
+    const key = voiceKey(line.speaker, line.text);
+    if (!this.voices.has(key)) return;
+    const shown = performance.now();
+    const start = (b: AudioBuffer) => {
+      const wait = Math.max(0, CONFIG.menuAudio.voiceDelayMs - (performance.now() - shown));
+      setTimeout(() => {
+        if (this.flow.state === screen) this.audio.playVoice(b, OUTSIDE_NET.has(line.speaker));
+      }, wait);
+    };
+    const cached = this.voices.cached(key);
+    if (cached) start(cached);
+    else {
+      const decode = (d: ArrayBuffer) =>
+        this.audio.decode(d) ?? Promise.reject(new Error('no audio'));
+      void this.voices.load(key, decode).then((b) => b && start(b));
+    }
+  }
+
   private runParts(): RunParts {
     return {
       units: this.units,
@@ -1286,19 +1318,34 @@ export class Game {
 
   /** Feeds the screen state machine and shows whatever screen it lands on. */
   private go(action: ScreenAction): void {
+    const before = this.flow.state;
     const state = this.flow.dispatch(action);
+    const changed = state !== before;
     if (state === 'playing') this.deployed = true;
     // M10+: the screens carry their own status (HOLD card, reports), so the HUD shows only in flight.
     this.hud.show(state === 'playing');
     this.screens.setMissionTime(this.deployed ? this.missionClock : null);
     if (state === 'paused') this.screens.setHold(this.holdSnapshot(), this.comms);
     this.screens.show(state);
-    // The engine drone: silent on the title and briefing, full in the air, muffled behind menus.
+    // The engine drone: far off on the title and briefing, full in the air, muffled behind menus.
     this.audio.setEngineMode(
-      state === 'playing' ? 'on' : this.deployed && state !== 'title' ? 'muffled' : 'off',
+      state === 'playing'
+        ? 'on'
+        : state === 'boot'
+          ? 'off'
+          : this.deployed && state !== 'title'
+            ? 'muffled'
+            : 'distant',
     );
     this.audio.radioAllowed = state === 'playing';
-    if (state !== 'playing') this.audio.stopVoice(); // menus cut the voice (the subtitle resumes)
+    this.audio.menuBed = state !== 'playing' && state !== 'boot';
+    // Menus cut the radio voice (the subtitle resumes); any screen change cuts a menu line.
+    if (state !== 'playing' || changed) this.audio.stopVoice();
+    if (changed && state !== 'playing' && state !== 'boot') {
+      this.audio.play('uiScreen');
+      const line = this.menuVoice.lineFor(state, this.menuContext, performance.now() / 1000);
+      if (line) this.menuLine(line, state);
+    }
     this.input.consumeMouse(); // drop movement made while not aiming
     this.input.dropPresses(); // a screen's soft key (e.g. [1] RESUME) is not a flight key
     this.input.consumeFireClicks(); // the click that starts / resumes the game isn't a shot

@@ -2,8 +2,11 @@ import { CONFIG } from '../config';
 
 export type EngineSoundConfig = typeof CONFIG.engineSound;
 
-/** How the drone plays: off (title, briefing), full (flying), muffled (pause, settings, end screens). */
-export type EngineMode = 'off' | 'on' | 'muffled';
+/**
+ * How the drone plays: off (boot), distant (title, briefing: far off and dull), full (flying),
+ * muffled (pause, settings, end screens).
+ */
+export type EngineMode = 'off' | 'distant' | 'on' | 'muffled';
 
 /** Where the drone's level and muffle filter go for each mode (the audio engine ramps to them). */
 export interface EngineMix {
@@ -27,6 +30,12 @@ export function engineMix(
   switch (mode) {
     case 'off':
       return { gain: 0, cutoffHz: cfg.muffledCutoffHz, rampSeconds: cfg.fadeSeconds };
+    case 'distant':
+      return {
+        gain: cfg.gain * cfg.distantGain,
+        cutoffHz: cfg.distantCutoffHz,
+        rampSeconds: cfg.fadeSeconds,
+      };
     case 'on':
       return { gain: cfg.gain, cutoffHz: cfg.openCutoffHz, rampSeconds: cfg.fadeSeconds };
     case 'muffled':

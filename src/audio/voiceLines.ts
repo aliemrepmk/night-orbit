@@ -3,6 +3,7 @@ import { POOLS } from '../mission/lines';
 import { buildMission } from '../mission/missionDef';
 import type { Speaker } from '../mission/missionTypes';
 import { EXTRACTIONS, rollTwists, SIDE_ORDER } from '../mission/twists';
+import { allMenuLines } from './menuLines';
 
 /** One recordable radio line (M11 Phase F). */
 export interface VoiceLine {
@@ -44,7 +45,7 @@ function add(out: Map<string, VoiceLine>, speaker: Speaker, text: string): void 
 
 /**
  * Every fixed radio line the game can say: the mission script under every twist, every
- * reactive pool, and the host's own lines. Lines built on the fly (a `{place}` landmark call,
+ * reactive pool, the host's own lines and the menu screens' lines. Lines built on the fly (a `{place}` landmark call,
  * the FCO's target callout with its numbers) are not here: they stay text with the radio blip.
  */
 export function allVoiceLines(): Map<string, VoiceLine> {
@@ -58,6 +59,7 @@ export function allVoiceLines(): Map<string, VoiceLine> {
   for (const k of Object.keys(HOST_LINES) as (keyof typeof HOST_LINES)[]) {
     add(out, HOST_SPEAKERS[k], HOST_LINES[k]);
   }
+  for (const l of allMenuLines()) add(out, l.speaker, l.text);
   return out;
 }
 

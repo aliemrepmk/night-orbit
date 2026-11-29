@@ -169,6 +169,7 @@
 @media (prefers-reduced-motion: reduce) {
   .screen.wipe .frame-body::after,
   .screen.wipe .page,
+  .screen[data-state='complete'] .stamp,
   .screen .blink {
     animation: none;
   }
@@ -1067,6 +1068,22 @@
   font-size: 88px;
   color: var(--go);
   transform: rotate(-4deg);
+}
+
+/* The grade is stamped on (M11+): it lands with the stamp sound, after the wipe. */
+.screen[data-state='complete'] .stamp {
+  animation: stamp-in 140ms cubic-bezier(0.3, 0, 0.6, 1) var(--stamp-ms, 520ms) both;
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
 }
 
 .stamp-row > div:last-child {

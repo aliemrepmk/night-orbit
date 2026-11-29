@@ -18,6 +18,14 @@ describe('engine drone (M8+ Phase B)', () => {
     expect(on.rampSeconds).toBeGreaterThan(muffled.rampSeconds);
   });
 
+  it('distant (title, briefing): there but quieter and duller than muffled (M11+ menu bed)', () => {
+    const d = engineMix('distant');
+    const muffled = engineMix('muffled');
+    expect(d.gain).toBeGreaterThan(0);
+    expect(d.gain).toBeLessThan(muffled.gain);
+    expect(d.cutoffHz).toBeLessThanOrEqual(muffled.cutoffHz);
+  });
+
   it('keeps the pitch within the wobble and pans within the limit around the whole orbit', () => {
     for (let k = 0; k < 360; k++) {
       const a = (k / 360) * 2 * Math.PI;

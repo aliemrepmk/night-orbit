@@ -145,6 +145,9 @@ export class Screens {
   onSettings: (s: Settings) => void = () => {};
   /** The keyboard moved the focus (a soft tick). */
   onFocusMove: () => void = () => {};
+  /** The mouse moved onto a different button (a fainter tick, M11+). */
+  onHover: () => void = () => {};
+  private hovered: Element | null = null;
 
   private settings: Settings;
   /** 'playing' until the first `show`, so the first screen counts as a change (boot starts). */
@@ -173,6 +176,7 @@ export class Screens {
     // The view fits the whole grid (it covers the zones and the route), labels included.
     this.mapBounds = sketch.grid.box;
     root.style.setProperty('--wipe-ms', `${CONFIG.ui.wipeMs}ms`);
+    root.style.setProperty('--stamp-ms', `${CONFIG.menuAudio.stampDelayMs}ms`);
     root.innerHTML = `
       <div class="scanlines" aria-hidden="true"></div>
       <header class="frame-top">
@@ -204,6 +208,12 @@ export class Screens {
 
     this.text('gridNote', `GRID SQUARE ${Math.round(sketch.grid.cell)} M · N ↑`);
     root.addEventListener('click', (e) => this.click(e));
+    root.addEventListener('pointerover', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b === this.hovered) return;
+      this.hovered = b;
+      if (b && !(b as HTMLButtonElement).disabled) this.onHover();
+    });
     window.addEventListener('keydown', (e) => this.key(e));
     // The sketch fills its frame (as tall as the order panel): refit when the frame resizes.
     const frame = this.el('mapFrame');

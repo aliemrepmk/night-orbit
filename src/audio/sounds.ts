@@ -56,7 +56,16 @@ export type SoundId =
   | RadioSoundId;
 
 /** Cockpit and menu beeps (M9). */
-export type UiSoundId = 'select' | 'ready' | 'breech' | 'deny' | 'uiClick';
+export type UiSoundId =
+  | 'select'
+  | 'ready'
+  | 'breech'
+  | 'deny'
+  | 'uiClick'
+  | 'uiBack'
+  | 'uiHover'
+  | 'uiScreen'
+  | 'uiStamp';
 
 /** The radio (M9): squelch on the outside net, a click on the crew intercom. */
 export type RadioSoundId = 'squelchOpen' | 'squelchClose' | 'intercom';
@@ -216,6 +225,42 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
     ...silent(0.03),
     click: { gain: 0.12, hz: 2400 },
     tones: [{ hz: 1320, at: 0, seconds: 0.025, gain: 0.07, wave: 'sine' }],
+  },
+  // Menu sounds (M11+): back is the click falling a fifth; hover a faint tick; a screen
+  // coming up keys the mission net (a short static burst); the grade stamp is a dull thud.
+  uiBack: {
+    ...silent(0.09),
+    click: { gain: 0.1, hz: 1800 },
+    tones: [
+      { hz: 990, at: 0, seconds: 0.035, gain: 0.06, wave: 'sine' },
+      { hz: 660, at: 0.04, seconds: 0.045, gain: 0.06, wave: 'sine' },
+    ],
+  },
+  uiHover: {
+    ...silent(0.015),
+    tones: [{ hz: 2600, at: 0, seconds: 0.012, gain: 0.022, wave: 'sine' }],
+  },
+  uiScreen: {
+    duration: 0.07,
+    noiseGain: 0.45,
+    filter: 'bandpass',
+    q: 0.7,
+    cutoffStart: 3000,
+    cutoffEnd: 1800,
+    thumpGain: 0,
+    thumpStart: 0,
+    thumpEnd: 0,
+    click: { gain: 0.08, hz: 1400 },
+  },
+  uiStamp: {
+    duration: 0.28,
+    noiseGain: 0.25,
+    cutoffStart: 1800,
+    cutoffEnd: 200,
+    thumpGain: 0.32,
+    thumpStart: 130,
+    thumpEnd: 48,
+    click: { gain: 0.1, hz: 900 },
   },
   // Radio (M9): the outside net opens with a short burst of static and a key click, and
   // closes with the longer "kssht" tail; the crew intercom is just a soft click.
