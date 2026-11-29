@@ -485,6 +485,25 @@ export const CONFIG = {
     ],
   },
 
+  /**
+   * The fight behind Ridgeback's radio voice (user idea, 2026-11-29): gunfire under a line while
+   * they are in contact or taking fire, and blasts near them coming through while they talk.
+   * Gains are relative to the voice (both go through the same radio chain).
+   */
+  radioBattle: {
+    /** Enemies within this distance of the team (m) count as contact. */
+    contactRadius: 140,
+    contact: { burstsPerSecond: 0.6, shotsMin: 1, shotsMax: 3, gainMin: 0.2, gainMax: 0.45 },
+    heavy: { burstsPerSecond: 1.5, shotsMin: 2, shotsMax: 6, gainMin: 0.45, gainMax: 0.9 },
+    /** Seconds between shots in a burst (a rifle on semi / short bursts). */
+    shotGapMin: 0.08,
+    shotGapMax: 0.16,
+    /** Impacts and mortar rounds within this distance (m) come through Ridgeback's radio. */
+    blastRadius: 90,
+    /** At the team; the radio's drive clips it, like a mic overloading. */
+    blastGain: 2,
+  },
+
   /** Menu audio (M11+): the crew's voice on the screens, the static bed and the UI sounds. */
   menuAudio: {
     /** HOLD is acknowledged on the radio at most this often (s). */

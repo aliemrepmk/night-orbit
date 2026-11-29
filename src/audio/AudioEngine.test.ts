@@ -211,6 +211,7 @@ function installFakeAudio() {
     createOscillator = () => node('osc');
     createDynamicsCompressor = () => node('compressor');
     createStereoPanner = () => node('panner');
+    createWaveShaper = () => node('shaper');
     createBufferSource = () => {
       const s = node('source');
       sources.push(s as unknown as { loop: boolean; kind: string });
@@ -306,6 +307,39 @@ describe('AudioEngine radio static (M9)', () => {
       a.unlock();
       for (const id of Object.keys(SOUNDS) as (keyof typeof SOUNDS)[])
         expect(() => a.play(id), id).not.toThrow();
+    } finally {
+      fake.restore();
+    }
+  });
+});
+
+describe('AudioEngine radio battle sounds (user idea, 2026-11-29)', () => {
+  it('gunfire and blasts join only a line on air, and stop with it', () => {
+    const fake = installFakeAudio();
+    try {
+      const a = new AudioEngine();
+      a.unlock();
+      const before = fake.sources.length;
+      a.radioGunfire([{ at: 0, gain: 0.5 }]);
+      a.radioBlast(1);
+      expect(fake.sources.length).toBe(before); // nothing on air: nothing to hear it through
+      const speech = new Float32Array(8000).fill(0.5);
+      const clip = { sampleRate: 8000, duration: 1, getChannelData: () => speech };
+      expect(a.playVoice(clip as unknown as AudioBuffer, true)).toBeGreaterThan(0);
+      expect(a.voiceOnAir).toBe(true);
+      const voiced = fake.sources.length;
+      a.radioGunfire([
+        { at: 0.1, gain: 0.4 },
+        { at: 0.2, gain: 0.4 },
+        { at: 0.3, gain: 0.6 },
+      ]);
+      a.radioBlast(0.8);
+      a.radioBlast(0); // too far: silent
+      expect(fake.sources.length).toBe(voiced + 4);
+      a.stopVoice();
+      expect(a.voiceOnAir).toBe(false);
+      a.radioGunfire([{ at: 0, gain: 0.5 }]);
+      expect(fake.sources.length).toBe(voiced + 4);
     } finally {
       fake.restore();
     }

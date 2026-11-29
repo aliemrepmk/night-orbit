@@ -335,6 +335,10 @@ export class AudioEngine {
 
   /** The recorded voice on air (M11 Phase F), so a cut-off line can be stopped. */
   private voice: AudioBufferSourceNode | null = null;
+  /** Where the radio chain of the line on air starts (battle sounds join the voice there). */
+  private voiceIn: AudioNode | null = null;
+  /** Gunfire and blasts under the line on air: stopped with it. */
+  private battle: AudioScheduledSourceNode[] = [];
 
   /** The audio context exists (after the first user gesture). */
   get ready(): boolean {
@@ -382,17 +386,82 @@ export class AudioEngine {
     drive.curve = softClip(net.drive);
     const g = ctx.createGain();
     g.gain.value = V.gain;
-    src.connect(hp).connect(lp).connect(comp).connect(drive).connect(g).connect(buses.radio);
+    hp.connect(lp).connect(comp).connect(drive).connect(g).connect(buses.radio);
+    src.connect(hp);
     src.onended = () => {
-      if (this.voice === src) this.voice = null;
+      if (this.voice === src) {
+        this.voice = null;
+        this.voiceIn = null;
+      }
     };
+    this.voiceIn = hp;
     const length = b.end - b.start;
     src.start(0, b.start, length);
     this.voice = src;
     return length;
   }
 
+  /** A recorded line is playing right now. */
+  get voiceOnAir(): boolean {
+    return this.voice !== null;
+  }
+
+  /**
+   * Gunfire behind the line on air (the speaker's mic picks it up): each shot a short crack of
+   * noise, through the same radio chain as the voice, so the compressor ducks and the drive
+   * crunches them together. `at` is seconds from now.
+   */
+  radioGunfire(shots: readonly { at: number; gain: number }[]): void {
+    const { ctx, noise, voiceIn } = this;
+    if (!ctx || !noise || !voiceIn) return;
+    for (const s of shots) {
+      const t0 = ctx.currentTime + s.at;
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 1500;
+      band.Q.value = 0.7;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(s.gain, t0 + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      src.connect(band).connect(g).connect(voiceIn);
+      src.start(t0, Math.random() * 0.8, 0.1);
+      this.battle.push(src);
+    }
+  }
+
+  /** A blast near the speaker during the line on air: a dull boom that overloads the mic. */
+  radioBlast(gain: number): void {
+    const { ctx, noise, voiceIn } = this;
+    if (!ctx || !noise || !voiceIn || gain <= 0) return;
+    const t0 = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2400, t0);
+    lp.frequency.exponentialRampToValueAtTime(300, t0 + 0.6);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.8);
+    src.connect(lp).connect(g).connect(voiceIn);
+    src.start(t0, 0, 0.85);
+    this.battle.push(src);
+  }
+
   stopVoice(): void {
+    for (const b of this.battle) {
+      try {
+        b.stop();
+      } catch {
+        // Not started or already over.
+      }
+    }
+    this.battle = [];
+    this.voiceIn = null;
     if (!this.voice) return;
     try {
       this.voice.stop();

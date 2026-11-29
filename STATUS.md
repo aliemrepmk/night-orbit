@@ -251,6 +251,7 @@ src/
     engineDrone.ts (+test) M8+: drone mix per mode (off / on / muffled) and pitch + pan from the orbit
     voiceLines.ts (+test)  M11: every fixed radio line (script under all twists, pools, host, menus) + `voiceKey`
     menuLines.ts (+test)   M11+: the crew's lines on the menu screens + `MenuVoice` (which line, when)
+    radioBattle.ts (+test) M11+: the fight behind Ridgeback's voice: level, gunfire pattern, blast gain
     VoiceBank.ts (+test)   M11: the clip manifest, fetch + decode once, background preload
     voiceGen.test.ts       M11: `npm run voice` / `voice:dry`: records missing clips with ElevenLabs
   ui/
@@ -648,7 +649,8 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 ## 4. Next steps
 
 1. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
-2. Optional: radio battle sounds under Ridgeback's voice (in progress 2026-11-29).
+2. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines under fire carry gunfire,
+   and blasts near them overload their mic. Levels in `CONFIG.radioBattle`.
 3. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
@@ -1086,6 +1088,13 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     stamps on (CSS animation at the same 520 ms delay). (c) Menu bed: the drone `distant` (gain
     ×0.22, 120 Hz low-pass) on title and briefing, and a faint static (0.007) under every menu.
     Chrome: every sound fired on its screen, no console errors.
+95. **Radio battle sounds (user idea, 2026-11-29).** While a recorded Ridgeback line plays, their mic
+    picks up the fight: `heavy` gunfire if the team is under fire, sparser and quieter `contact`
+    fire if enemies are within 140 m, nothing otherwise (`radioBattle.ts`, Poisson bursts of 1–6
+    shots). Any impact or mortar round within 90 m during the line comes through as a dull boom.
+    Both go through the voice's own radio chain, so the compressor ducks the voice and the drive
+    clips the blast. Chrome: 18 shots under a 4.1 s line plus a blast at 20 m; level 0.314 RMS vs
+    0.306 without (ducked, not louder). Ridgeback only; Kestrel 6 could get the same at the LZ.
 
 ---
 

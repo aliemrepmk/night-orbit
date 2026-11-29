@@ -52,6 +52,7 @@ import { describePlace, landmarks } from '../mission/landmarks';
 import { VoiceBank } from '../audio/VoiceBank';
 import { voiceKey, type VoiceLine } from '../audio/voiceLines';
 import { MenuVoice, type MenuContext } from '../audio/menuLines';
+import { battleLevel, radioBlastGain, radioGunfire } from '../audio/radioBattle';
 import type { Speaker } from '../mission/missionTypes';
 import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
@@ -215,6 +216,9 @@ export class Game {
   /** The crew on the menu screens (M11+) and what the end screen is about. */
   private readonly menuVoice = new MenuVoice();
   private menuContext: MenuContext = {};
+  /** Whose recorded line is on air (the fight around Ridgeback comes through theirs). */
+  private voiceSpeaker: Speaker | null = null;
+  private readonly battleRng = createRng(2911);
   private voicesPreloading = false;
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
   private checkpoint: {
@@ -335,6 +339,9 @@ export class Game {
 
     this.bus.on('dangerClose', () => (this.dangerCloseLeft = CONFIG.hud.dangerCloseSeconds));
     this.bus.on('radioKey', (e) => this.radioVoice(e.on, e.speaker, e.text));
+    // A blast near Ridgeback while they talk comes through their radio (user idea, 2026-11-29).
+    this.bus.on('impact', (e) => this.radioBlast(e.pos.x, e.pos.z));
+    this.bus.on('enemyShell', (e) => this.radioBlast(e.x, e.z));
     this.bus.on('missionFailed', (e) => this.fail(e.reason));
     // Sounds react to events (M9, `soundMap.ts`); nobody else needs to know about audio.
     this.audio.radioHiss(false); // a line cut off by the restart
@@ -1203,6 +1210,7 @@ export class Game {
   private radioVoice(on: boolean, speaker: Speaker, text: string): void {
     if (!on) {
       this.audio.stopVoice();
+      this.voiceSpeaker = null;
       return;
     }
     if (!this.settings.voice) return;
@@ -1213,6 +1221,11 @@ export class Game {
       if (radio.current?.text !== text || !this.flow.playing) return; // the line already ended
       const speech = this.audio.playVoice(b, OUTSIDE_NET.has(speaker));
       if (speech > 0) radio.holdFor(speech + CONFIG.voice.tail);
+      this.voiceSpeaker = speaker;
+      if (speaker === 'RIDGEBACK') {
+        const level = battleLevel(this.units.team.underFire, this.enemiesNearTeam());
+        this.audio.radioGunfire(radioGunfire(this.battleRng, speech, level));
+      }
     };
     const cached = this.voices.cached(key);
     if (cached) start(cached);
@@ -1242,6 +1255,24 @@ export class Game {
         this.audio.decode(d) ?? Promise.reject(new Error('no audio'));
       void this.voices.load(key, decode).then((b) => b && start(b));
     }
+  }
+
+  /** Living enemies within `radioBattle.contactRadius` of Ridgeback. */
+  private enemiesNearTeam(): number {
+    const t = this.units.teamPosition;
+    const r = CONFIG.radioBattle.contactRadius;
+    let n = 0;
+    for (const e of this.units.enemies) {
+      if (e.alive && Math.hypot(e.position.x - t.x, e.position.z - t.z) < r) n++;
+    }
+    return n;
+  }
+
+  /** A blast at (x, z): heard through Ridgeback's radio if they are talking and it is near them. */
+  private radioBlast(x: number, z: number): void {
+    if (this.voiceSpeaker !== 'RIDGEBACK' || !this.audio.voiceOnAir) return;
+    const t = this.units.teamPosition;
+    this.audio.radioBlast(radioBlastGain(Math.hypot(x - t.x, z - t.z)));
   }
 
   private runParts(): RunParts {
