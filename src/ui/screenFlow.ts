@@ -3,6 +3,8 @@
  * Complete; M10+ adds the start-up `boot` before the title and a `controls` page).
  */
 export type Screen =
+  /** The power-on page: one click or key, so the browser lets the game make sound. */
+  | 'intro'
   | 'boot'
   | 'title'
   | 'briefing'
@@ -14,6 +16,8 @@ export type Screen =
   | 'complete';
 
 export type ScreenAction =
+  /** Intro: the player clicked or pressed a key; the self test starts (with sound). */
+  | 'powerOn'
   /** Boot: the self test finished, or the player skipped it. */
   | 'continue'
   /** Title: the player clicked to begin. */
@@ -44,12 +48,15 @@ export class ScreenFlow {
   /** Where `closeControls` goes back to. */
   private controlsFrom: Screen = 'title';
 
-  /** `boot` for the game's first screen (M10+); the tests start on the title. */
+  /** `intro` for the game's first screen (then `boot`); the tests start on the title. */
   constructor(public state: Screen = 'title') {}
 
   dispatch(action: ScreenAction): Screen {
     const s = this.state;
     switch (action) {
+      case 'powerOn':
+        if (s === 'intro') this.state = 'boot';
+        break;
       case 'continue':
         if (s === 'boot') this.state = 'title';
         break;

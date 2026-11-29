@@ -91,6 +91,7 @@ const CONFIRM_KEYS: readonly Key[] = [
 
 /** The top bar's middle text and the bottom bar's system status, per screen. */
 const FRAME: Record<Screen, { title: string; titleTone: Tone; sys: string; sysTone: Tone }> = {
+  intro: { title: 'STANDBY POWER', titleTone: 'plain', sys: 'OFF', sysTone: 'warn' },
   boot: { title: 'POWER-ON · SELF TEST', titleTone: 'plain', sys: 'TESTING', sysTone: 'warn' },
   title: { title: 'STANDBY', titleTone: 'plain', sys: 'NOMINAL', sysTone: 'go' },
   briefing: {
@@ -167,8 +168,6 @@ export class Screens {
   private retryFrom: string | null = null;
   private bootStart = 0;
   private bootDone = false;
-  /** The self-test waits for a first key or click (browsers allow sound only after one). */
-  private powered = false;
   private bootTyped = 0;
   private bootLines = 0;
   private bootRender = '';
@@ -194,6 +193,13 @@ export class Screens {
         <span class="dim" data-k="clock"></span>
       </header>
       <main class="frame-body">
+        <section class="page" data-screen="intro">
+          <div class="intro">
+            <div class="kicker dim">LANTERN 2-1 · MISSION SYSTEMS</div>
+            <div class="power blink">▶ CLICK OR PRESS ANY KEY TO POWER ON</div>
+            <div class="kicker dim">SOUND ON · HEADPHONES RECOMMENDED</div>
+          </div>
+        </section>
         ${this.bootHtml()}
         ${this.titleHtml()}
         ${this.briefingHtml(briefingSvg(sketch))}
@@ -249,7 +255,7 @@ export class Screens {
       if (state === 'boot') {
         this.bootStart = performance.now();
         this.bootDone = false;
-        this.powered = false;
+        this.startBoot();
       }
       if (state === 'briefing') {
         this.para = 0;
@@ -565,13 +571,11 @@ export class Screens {
     if (this.state === 'boot') this.renderBoot();
   }
 
-  /** The first key or click on the boot screen: the self-test starts, sound with it. */
-  private powerOn(): void {
-    this.powered = true;
-    this.bootStart = performance.now();
+  /** The self test starts (the intro's click already let the browser play sound). */
+  private startBoot(): void {
     this.bootTyped = 0;
     this.bootLines = 0;
-    this.onButton('powerOn');
+    this.bootRender = '';
     // Type at frame rate (the 100 ms tick is too coarse for a typewriter).
     const frame = () => {
       if (this.state !== 'boot' || this.bootDone) return;
@@ -583,11 +587,6 @@ export class Screens {
 
   private renderBoot(): void {
     const log = this.el('bootLog');
-    if (!this.powered) {
-      const html = '<div class="power blink">▶ PRESS ANY KEY OR CLICK · POWER ON</div>';
-      if (this.bootRender !== html) log.innerHTML = this.bootRender = html;
-      return;
-    }
     const s = bootState((performance.now() - this.bootStart) / 1000);
     const done = BOOT_LINES.slice(0, s.lines).map((l) => {
       const t = bootLineText(l);
@@ -788,19 +787,17 @@ export class Screens {
       );
     }
     // The boot screen skips on any click; the whole title screen is a "click to begin" button.
-    if (this.state === 'boot') {
-      if (!this.powered) this.powerOn();
-      else this.press('continue');
-    } else if (this.state === 'title' && !target.closest('button')) this.press('begin');
+    if (this.state === 'intro') this.press('powerOn');
+    else if (this.state === 'boot') this.press('continue');
+    else if (this.state === 'title' && !target.closest('button')) this.press('begin');
   }
 
   private key(e: KeyboardEvent): void {
     if (this.state === 'playing' || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.code === 'F1' || e.code === 'F5' || e.code === 'F12' || e.code === 'Tab') return;
-    if (this.state === 'boot') {
+    if (this.state === 'intro' || this.state === 'boot') {
       e.preventDefault();
-      if (!this.powered) this.powerOn();
-      else this.press('continue');
+      this.press(this.state === 'intro' ? 'powerOn' : 'continue');
       return;
     }
     const arrow = e.code.startsWith('Arrow') ? e.code.slice(5) : null;

@@ -55,6 +55,15 @@ describe('ScreenFlow', () => {
     expect(run('begin', 'lockGained', 'complete', 'fail').state).toBe('complete');
   });
 
+  it('intro powers on into the self test, and nothing else leaves it (user: a page to allow sound)', () => {
+    const f = new ScreenFlow('intro');
+    for (const a of ['continue', 'begin', 'lockGained', 'openSettings', 'quit'] as const)
+      f.dispatch(a);
+    expect(f.state).toBe('intro');
+    expect(f.dispatch('powerOn')).toBe('boot');
+    expect(f.dispatch('powerOn')).toBe('boot'); // only from the intro
+  });
+
   it('boot (M10+) continues to the title, and nothing else leaves it', () => {
     const f = new ScreenFlow('boot');
     for (const a of ['begin', 'lockGained', 'openSettings', 'quit'] as const) f.dispatch(a);

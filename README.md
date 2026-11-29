@@ -62,7 +62,8 @@ lift them out. You keep them alive until it does.
 - **Radio drama.** A fire-control officer, a navigator, the pilot, Ridgeback, Kestrel 6 and the
   strike pilot talk you through the fight, with squelch, static and subtitles, and recorded voices
   where clips have been generated (see [Voice-over](#voice-over)).
-- **Mission-systems screens.** The menus are the gunship's own computer: a power-on self test, a
+- **Mission-systems screens.** The menus are the gunship's own computer: a power-on page (one click lets
+  the browser play sound), a self test that types out over a radio-teletype warble, a
   five-paragraph operation order on a gridded map, a HOLD status card when you pause, and an
   after-action report with a grade when you finish.
 

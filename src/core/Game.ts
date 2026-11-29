@@ -123,7 +123,7 @@ const VEHICLE_NOUN: Readonly<Partial<Record<string, string>>> = {
 export class Game {
   /** The screen state machine (M8): title → briefing → playing ⇄ paused → failed | complete. */
   /** Starts on the mission computer's self test (M10+), then the title. */
-  readonly flow = new ScreenFlow('boot');
+  readonly flow = new ScreenFlow('intro');
 
   private readonly renderer: Renderer;
   // The handcrafted map (PLAN.md §7.12): terrain, houses, collision, cover. Built once.
@@ -430,7 +430,8 @@ export class Game {
         this.input.requestLock();
         break;
       case 'powerOn':
-        break; // the click above unlocked the audio: the self-test types with sound
+        this.go('powerOn'); // the click above unlocked the audio: the self test types with sound
+        break;
       case 'continue':
         this.go('continue');
         break;
@@ -1380,14 +1381,14 @@ export class Game {
     this.audio.setEngineMode(
       state === 'playing'
         ? 'on'
-        : state === 'boot'
+        : state === 'boot' || state === 'intro'
           ? 'off'
           : this.deployed && state !== 'title'
             ? 'muffled'
             : 'distant',
     );
     this.audio.radioAllowed = state === 'playing';
-    this.audio.menuBed = state !== 'playing' && state !== 'boot';
+    this.audio.menuBed = state !== 'playing' && state !== 'boot' && state !== 'intro';
     // Menus cut the radio voice (the subtitle resumes); any screen change cuts a menu line.
     if (state !== 'playing' || changed) this.audio.stopVoice();
     if (changed && state !== 'playing' && state !== 'boot') {

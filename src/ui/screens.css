@@ -117,6 +117,7 @@
   height: 100%;
 }
 
+.screen[data-state='intro'] [data-screen='intro'],
 .screen[data-state='boot'] [data-screen='boot'],
 .screen[data-state='title'] [data-screen='title'],
 .screen[data-state='briefing'] [data-screen='briefing'],
@@ -483,9 +484,24 @@
   letter-spacing: 0.06em;
 }
 
-.bootlog .power {
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  height: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.intro .power {
+  font-family: var(--display);
+  font-size: clamp(18px, 3vh, 26px);
+  letter-spacing: 0.24em;
   color: var(--go);
-  letter-spacing: 0.12em;
+  border: 1px solid currentColor;
+  padding: 14px 28px;
 }
 
 .bootline {
