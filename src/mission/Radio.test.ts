@@ -144,3 +144,22 @@ describe('Radio: urgent calls (M11, voice-over play test: the missile call came 
     expect(r.waiting).toBe(0);
   });
 });
+
+describe('storyPending (regression: the score screen cut off the last line)', () => {
+  it('true while a story line is on air or waiting, false for chatter and warnings', () => {
+    const r = new Radio();
+    expect(r.storyPending).toBe(false);
+    r.say('PILOT', 'Nice shooting.', 1);
+    r.say('FCO', 'Check fire.', 2);
+    expect(r.storyPending).toBe(false);
+    r.say('FCO', 'Ridgeback is wheels up. Nice work, Lantern. Heading home.', 3);
+    expect(r.storyPending).toBe(true); // queued behind the warning
+    for (let i = 0; i < 60 * 20 && r.current?.priority !== 3; i++) r.update(1 / 60);
+    expect(r.current?.priority).toBe(3);
+    r.holdFor(6); // a recorded clip longer than the text time
+    r.update(5);
+    expect(r.storyPending).toBe(true); // still on air
+    r.update(1.1);
+    expect(r.storyPending).toBe(false);
+  });
+});

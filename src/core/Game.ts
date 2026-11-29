@@ -220,6 +220,8 @@ export class Game {
   } | null = null;
   /** Checkpoint retries this attempt; each lowers the final grade one step. */
   private retries = 0;
+  /** Seconds since the mission completed, holding the score screen for the last line. */
+  private endHold = 0;
   /** The briefing map's grid, for grid references on the incident report. */
   private readonly grid: MapGrid = briefingMap(MAP).grid;
   /** Smoothed CPU time of one frame (simulation + render submission + HUD), ms, for F1 (M10). */
@@ -271,6 +273,7 @@ export class Game {
    */
   private newRun(newSeed = true, startAt?: string): void {
     this.effects.clear();
+    this.endHold = 0;
     if (!startAt) {
       this.checkpoint = null; // a fresh attempt: no checkpoint yet, no retries used
       this.retries = 0;
@@ -528,7 +531,13 @@ export class Game {
         this.audio.play('aaBurst', impactVolume(d));
       });
       this.followTeam();
-      if (this.host.mission.status === 'complete') this.complete();
+      if (this.host.mission.status === 'complete') {
+        // Let the last story line (the FCO's "wheels up") finish before the score screen.
+        this.endHold += dt;
+        if (!this.host.radio.storyPending || this.endHold >= CONFIG.radio.endHoldMax) {
+          this.complete();
+        }
+      }
     }
     // The fuel depot: tanks that took enough damage go up in a fireball, then burn.
     this.depot.update(dt, (at) => this.explosions.detonate(at, TANK_BLAST, true));

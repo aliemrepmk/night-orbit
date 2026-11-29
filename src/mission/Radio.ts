@@ -51,6 +51,12 @@ export class Radio {
     return this.queue.length;
   }
 
+  /** A story line (priority 3+) on air or waiting: the end screen holds for it (M11). */
+  get storyPending(): boolean {
+    if (this.current && this.current.priority >= 3) return true;
+    return this.queue.some((q) => q.priority >= 3);
+  }
+
   say(speaker: Speaker, text: string, priority: Priority): void {
     const line: Queued = { speaker, text, priority, waited: 0, seq: this.seq++ };
     this.queue.push(line);

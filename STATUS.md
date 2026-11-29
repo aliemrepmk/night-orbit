@@ -1079,6 +1079,10 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     the plain line. The manifest's `sent` map stamps each clip with model|voice|prompt; a changed
     stamp re-records it. Tags are counted as billed characters: 228 lines ≈ 16,900 characters (every tag also asks for an American accent: user, 2026-11-29).
 
+93. **End-screen hold (M11 F fix, user: the last line was cut off).** The mission ends 5 s after lift-off,
+    but a recorded "wheels up" clip queued behind "All aboard" ran past it. The complete screen now
+    waits while `Radio.storyPending` (a priority-3+ line on air or queued), at most
+    `CONFIG.radio.endHoldMax` (12 s). Chrome: the line aired, the screen came up 4.8 s later.
 ---
 
 ## 6. Manual test results / notes

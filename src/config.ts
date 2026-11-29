@@ -391,6 +391,8 @@ export const CONFIG = {
      * longest story line, so a "check fire" is never lost behind a briefing. */
     chatterMaxWait: 2.5,
     warningMaxWait: 10,
+    /** The complete screen waits for the last story lines (and their clips), at most this (s). */
+    endHoldMax: 12,
   },
 
   /** Reactive radio chatter (PLAN.md §7.15); each pool's own cooldown is in `mission/lines.ts`. */
