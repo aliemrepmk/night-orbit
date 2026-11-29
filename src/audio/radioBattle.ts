@@ -1,13 +1,43 @@
 import { CONFIG } from '../config';
 import { range, type Rng } from '../core/rng';
+import type { Speaker } from '../mission/missionTypes';
 
 export type RadioBattleConfig = typeof CONFIG.radioBattle;
 
-/** How much fight Ridgeback's mic picks up: none, contact (enemies close), heavy (taking fire). */
+/** Where a speaker's mic is on the ground, and whether they are taking fire there. */
+export interface BattleMic {
+  readonly x: number;
+  readonly z: number;
+  readonly underFire: boolean;
+}
+
+/**
+ * Whose radio picks up the fight: Ridgeback always (they are on the ground), Kestrel 6 only while
+ * it is low at the LZ (`exposed`: landing, landed, boarding, climbing out). Everyone else is in the
+ * gunship or a jet: no mic on the ground.
+ */
+export function battleMic(
+  speaker: Speaker,
+  team: { readonly x: number; readonly z: number; readonly underFire: boolean },
+  helicopter: {
+    readonly exposed: boolean;
+    readonly underFire: boolean;
+    readonly position: { readonly x: number; readonly z: number };
+  },
+): BattleMic | null {
+  if (speaker === 'RIDGEBACK') return team;
+  if (speaker === 'KESTREL' && helicopter.exposed) {
+    const p = helicopter.position;
+    return { x: p.x, z: p.z, underFire: helicopter.underFire };
+  }
+  return null;
+}
+
+/** How much fight a mic on the ground picks up: none, contact (enemies close), heavy (taking fire). */
 export type BattleLevel = 'none' | 'contact' | 'heavy';
 
 /**
- * The fight around Ridgeback while they talk (user idea, 2026-11-29): taking fire is heavy,
+ * The fight around the speaker while they talk (user idea, 2026-11-29): taking fire is heavy,
  * enemies within `contactRadius` is contact, otherwise quiet.
  */
 export function battleLevel(underFire: boolean, enemiesNear: number): BattleLevel {
@@ -51,7 +81,7 @@ export function radioGunfire(
 }
 
 /**
- * How loud a blast `distance` m from Ridgeback comes through their radio (0 = not at all):
+ * How loud a blast `distance` m from the speaker comes through their radio (0 = not at all):
  * full at the team, fading to nothing at `blastRadius`.
  */
 export function radioBlastGain(

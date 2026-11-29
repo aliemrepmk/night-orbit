@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../config';
 import { createRng } from '../core/rng';
-import { battleLevel, radioBlastGain, radioGunfire } from './radioBattle';
+import { battleLevel, battleMic, radioBlastGain, radioGunfire } from './radioBattle';
 
 describe('radio battle sounds (user idea: the fight behind Ridgeback’s voice)', () => {
   it('taking fire is heavy, enemies close is contact, otherwise quiet', () => {
@@ -61,5 +61,21 @@ describe('radio battle sounds (user idea: the fight behind Ridgeback’s voice)'
     expect(radioBlastGain(r * 0.5)).toBeGreaterThan(radioBlastGain(r * 0.9));
     expect(radioBlastGain(r)).toBe(0);
     expect(radioBlastGain(r * 3)).toBe(0);
+  });
+});
+
+describe('battleMic (whose radio hears the fight)', () => {
+  const team = { x: 10, z: 20, underFire: true };
+  const helo = (exposed: boolean) => ({ exposed, underFire: true, position: { x: 300, z: -40 } });
+  it('Ridgeback: always, at the team', () => {
+    expect(battleMic('RIDGEBACK', team, helo(false))).toBe(team);
+  });
+  it('Kestrel 6: only while low at the LZ, at the helicopter (user: "the same for Kestrel at the LZ")', () => {
+    expect(battleMic('KESTREL', team, helo(true))).toEqual({ x: 300, z: -40, underFire: true });
+    expect(battleMic('KESTREL', team, helo(false))).toBeNull(); // inbound, high up
+  });
+  it('the crew in the air: never', () => {
+    for (const s of ['FCO', 'NAV', 'PILOT'] as const)
+      expect(battleMic(s, team, helo(true))).toBeNull();
   });
 });

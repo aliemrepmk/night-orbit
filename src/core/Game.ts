@@ -52,7 +52,7 @@ import { describePlace, landmarks } from '../mission/landmarks';
 import { VoiceBank } from '../audio/VoiceBank';
 import { voiceKey, type VoiceLine } from '../audio/voiceLines';
 import { MenuVoice, type MenuContext } from '../audio/menuLines';
-import { battleLevel, radioBlastGain, radioGunfire } from '../audio/radioBattle';
+import { battleLevel, battleMic, radioBlastGain, radioGunfire } from '../audio/radioBattle';
 import type { Speaker } from '../mission/missionTypes';
 import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
@@ -1222,8 +1222,9 @@ export class Game {
       const speech = this.audio.playVoice(b, OUTSIDE_NET.has(speaker));
       if (speech > 0) radio.holdFor(speech + CONFIG.voice.tail);
       this.voiceSpeaker = speaker;
-      if (speaker === 'RIDGEBACK') {
-        const level = battleLevel(this.units.team.underFire, this.enemiesNearTeam());
+      const mic = this.micOf(speaker);
+      if (mic) {
+        const level = battleLevel(mic.underFire, this.enemiesNear(mic.x, mic.z));
         this.audio.radioGunfire(radioGunfire(this.battleRng, speech, level));
       }
     };
@@ -1257,22 +1258,28 @@ export class Game {
     }
   }
 
-  /** Living enemies within `radioBattle.contactRadius` of Ridgeback. */
-  private enemiesNearTeam(): number {
+  /** Where a speaker's mic is on the ground (Ridgeback; Kestrel 6 at the LZ), or null. */
+  private micOf(speaker: Speaker) {
     const t = this.units.teamPosition;
+    const team = { x: t.x, z: t.z, underFire: this.units.team.underFire };
+    return battleMic(speaker, team, this.host.helicopter);
+  }
+
+  /** Living enemies within `radioBattle.contactRadius` of (x, z). */
+  private enemiesNear(x: number, z: number): number {
     const r = CONFIG.radioBattle.contactRadius;
     let n = 0;
     for (const e of this.units.enemies) {
-      if (e.alive && Math.hypot(e.position.x - t.x, e.position.z - t.z) < r) n++;
+      if (e.alive && Math.hypot(e.position.x - x, e.position.z - z) < r) n++;
     }
     return n;
   }
 
-  /** A blast at (x, z): heard through Ridgeback's radio if they are talking and it is near them. */
+  /** A blast at (x, z): heard through the speaker's radio if they are on the ground and near it. */
   private radioBlast(x: number, z: number): void {
-    if (this.voiceSpeaker !== 'RIDGEBACK' || !this.audio.voiceOnAir) return;
-    const t = this.units.teamPosition;
-    this.audio.radioBlast(radioBlastGain(Math.hypot(x - t.x, z - t.z)));
+    if (!this.voiceSpeaker || !this.audio.voiceOnAir) return;
+    const mic = this.micOf(this.voiceSpeaker);
+    if (mic) this.audio.radioBlast(radioBlastGain(Math.hypot(x - mic.x, z - mic.z)));
   }
 
   private runParts(): RunParts {

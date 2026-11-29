@@ -251,7 +251,7 @@ src/
     engineDrone.ts (+test) M8+: drone mix per mode (off / on / muffled) and pitch + pan from the orbit
     voiceLines.ts (+test)  M11: every fixed radio line (script under all twists, pools, host, menus) + `voiceKey`
     menuLines.ts (+test)   M11+: the crew's lines on the menu screens + `MenuVoice` (which line, when)
-    radioBattle.ts (+test) M11+: the fight behind Ridgeback's voice: level, gunfire pattern, blast gain
+    radioBattle.ts (+test) M11+: the fight behind ground voices (Ridgeback, Kestrel at the LZ): mic, level, gunfire, blast
     VoiceBank.ts (+test)   M11: the clip manifest, fetch + decode once, background preload
     voiceGen.test.ts       M11: `npm run voice` / `voice:dry`: records missing clips with ElevenLabs
   ui/
@@ -649,8 +649,8 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 ## 4. Next steps
 
 1. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
-2. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines under fire carry gunfire,
-   and blasts near them overload their mic. Levels in `CONFIG.radioBattle`.
+2. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
+   carry gunfire under fire, and blasts near them overload the mic. Levels in `CONFIG.radioBattle`.
 3. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
@@ -1094,7 +1094,9 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     shots). Any impact or mortar round within 90 m during the line comes through as a dull boom.
     Both go through the voice's own radio chain, so the compressor ducks the voice and the drive
     clips the blast. Chrome: 18 shots under a 4.1 s line plus a blast at 20 m; level 0.314 RMS vs
-    0.306 without (ducked, not louder). Ridgeback only; Kestrel 6 could get the same at the LZ.
+    0.306 without (ducked, not louder). Kestrel 6 too (user, same day) while it is low at the LZ
+    (`battleMic`: `exposed`, under fire = its own `underFire`); Chrome: landed under fire, 6 shots under
+    its line, a mortar round at 25 m boomed, one at 400 m stayed silent.
 
 ---
 
