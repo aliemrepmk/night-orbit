@@ -18,6 +18,12 @@ export const MENU_LINES = {
     'NAV',
     'Lantern, NAV. Ridgeback goes into Varesh Valley tonight. Read the order, then deploy when ready.',
   ),
+  /** The training lesson list (M12): opened, a lesson done, the whole course done. */
+  lessons: {
+    open: L('FCO', 'Training range is open, Lantern. Pick a lesson.'),
+    done: L('FCO', 'Lesson complete. Pick the next one when you are ready.'),
+    course: L('FCO', 'That is the whole course. You are ready for the real thing.'),
+  },
   paused: [
     L('FCO', 'Copy, holding.'),
     L('PILOT', 'Holding the orbit.'),
@@ -48,6 +54,7 @@ export function allMenuLines(): VoiceLine[] {
   return [
     m.title,
     m.briefing,
+    ...Object.values(m.lessons),
     ...m.paused,
     ...Object.values(m.complete),
     ...Object.values(m.failed),
@@ -58,6 +65,8 @@ export function allMenuLines(): VoiceLine[] {
 export interface MenuContext {
   readonly grade?: string;
   readonly reason?: FailReason;
+  /** The lesson list (M12): a lesson was just finished, or the last one of the course. */
+  readonly lesson?: 'done' | 'course';
 }
 
 /**
@@ -67,6 +76,7 @@ export interface MenuContext {
  */
 export class MenuVoice {
   private titleSaid = false;
+  private lessonsSaid = false;
   private lastPause = -Infinity;
   private pauseTurn = 0;
 
@@ -81,6 +91,11 @@ export class MenuVoice {
         return m.title;
       case 'briefing':
         return m.briefing;
+      case 'lessons':
+        if (ctx.lesson) return m.lessons[ctx.lesson];
+        if (this.lessonsSaid) return null;
+        this.lessonsSaid = true;
+        return m.lessons.open;
       case 'paused':
         if (now - this.lastPause < this.pauseEvery) return null;
         this.lastPause = now;

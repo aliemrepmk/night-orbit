@@ -639,7 +639,7 @@ export const LESSONS: readonly Lesson[] = [
         [
           {
             note: 'launch',
-            when: timeInPhase(6),
+            when: timeInPhase(11), // after the FCO's explanation (a launch call would cut it)
             do: [clearFlag('decoyed'), launchMissile([-520, -116])],
           },
           {

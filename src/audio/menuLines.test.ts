@@ -42,4 +42,12 @@ describe('MenuVoice', () => {
     for (const s of ['boot', 'settings', 'controls', 'playing'] as const)
       expect(v.lineFor(s, {}, 0)).toBeNull();
   });
+
+  it('the lesson list (M12): opened once per session, then each lesson finished, and the course', () => {
+    const v = new MenuVoice();
+    expect(v.lineFor('lessons', {}, 0)).toBe(MENU_LINES.lessons.open);
+    expect(v.lineFor('lessons', {}, 1)).toBeNull();
+    expect(v.lineFor('lessons', { lesson: 'done' }, 2)).toBe(MENU_LINES.lessons.done);
+    expect(v.lineFor('lessons', { lesson: 'course' }, 3)).toBe(MENU_LINES.lessons.course);
+  });
 });

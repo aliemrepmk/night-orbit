@@ -4,6 +4,8 @@ import type { MapData } from '../world/mapTypes';
 import { BOOT_BARS, BOOT_LINES, bootLineText, bootState, bootTypedText } from './bootSequence';
 import { briefingMap, briefingSvg, fitViewBoxText, type Box } from './briefingMap';
 import { CONTROL_GROUPS } from './controls';
+import { LESSONS } from '../mission/trainingDef';
+import { lessonTime, nextLesson, type TrainingProgress } from '../mission/trainingProgress';
 import { abortKeys } from './reports';
 import type { AfterAction, HoldStatus, IncidentReport, Row, TimelineEntry, Tone } from './reports';
 import type { Screen } from './screenFlow';
@@ -25,6 +27,8 @@ export type ScreenButton =
   | 'powerOn'
   | 'continue'
   | 'begin'
+  /** Title: open the training course's lesson list (M12). */
+  | 'training'
   | 'deploy'
   | 'resume'
   | 'restart'
@@ -37,7 +41,7 @@ export type ScreenButton =
   | 'quit';
 
 /** Actions the screens handle themselves (briefing paging, HOLD confirmations). */
-type LocalAction = 'next' | 'askRestart' | 'askQuit' | 'confirm' | 'cancel';
+type LocalAction = 'next' | 'askRestart' | 'askQuit' | 'confirm' | 'cancel' | 'startLesson';
 type Action = ScreenButton | LocalAction;
 type Key = SoftKey<Action>;
 
@@ -55,8 +59,9 @@ const esc = (t: string) =>
 const MENU_KEYS: Partial<Record<Screen, readonly Key[]>> = {
   title: [
     { cap: '1', label: 'BEGIN MISSION', action: 'begin', tone: 'go' },
-    { cap: '2', label: 'SETTINGS', action: 'settings' },
-    { cap: '3', label: 'CONTROLS', action: 'controls' },
+    { cap: '2', label: 'TRAINING', action: 'training' },
+    { cap: '3', label: 'SETTINGS', action: 'settings' },
+    { cap: '4', label: 'CONTROLS', action: 'controls' },
   ],
   paused: [
     { cap: '1', label: 'RESUME', action: 'resume', tone: 'go' },
@@ -66,6 +71,15 @@ const MENU_KEYS: Partial<Record<Screen, readonly Key[]>> = {
     { cap: '5', label: 'QUIT TO TITLE', action: 'askQuit' },
   ],
 };
+
+/** HOLD during a lesson (M12): restart the lesson, or leave it for the lesson list. */
+const TRAINING_PAUSE_KEYS: readonly Key[] = [
+  { cap: '1', label: 'RESUME', action: 'resume', tone: 'go' },
+  { cap: '2', label: 'RESTART LESSON', action: 'askRestart' },
+  { cap: '3', label: 'SETTINGS', action: 'settings' },
+  { cap: '4', label: 'CONTROLS', action: 'controls' },
+  { cap: '5', label: 'LESSON LIST', action: 'askQuit' },
+];
 
 const BAR_KEYS: Partial<Record<Screen, readonly Key[]>> = {
   boot: [{ cap: 'ESC', label: 'SKIP', action: 'continue' }],
@@ -77,6 +91,11 @@ const BAR_KEYS: Partial<Record<Screen, readonly Key[]>> = {
   ],
   settings: [{ cap: 'ESC', label: 'BACK', action: 'back' }],
   controls: [{ cap: 'ESC', label: 'BACK', action: 'back' }],
+  lessons: [
+    { cap: 'ESC', label: 'BACK', action: 'back' },
+    { cap: 'H', label: 'CONTROLS', action: 'controls' },
+    { cap: 'ENTER', label: 'START LESSON', action: 'startLesson', tone: 'go' },
+  ],
   complete: [
     { cap: 'ENTER', label: 'NEW RUN', action: 'again', tone: 'go' },
     { cap: '2', label: 'REPLAY SAME RUN', action: 'retry' },
@@ -104,6 +123,7 @@ const FRAME: Record<Screen, { title: string; titleTone: Tone; sys: string; sysTo
   paused: { title: '■ HOLD · FIRE CONTROL SAFE', titleTone: 'warn', sys: 'HOLD', sysTone: 'warn' },
   settings: { title: 'SETTINGS', titleTone: 'plain', sys: 'NOMINAL', sysTone: 'go' },
   controls: { title: 'CONTROLS', titleTone: 'plain', sys: 'NOMINAL', sysTone: 'go' },
+  lessons: { title: 'TRAINING · LESSON LIST', titleTone: 'plain', sys: 'RANGE', sysTone: 'go' },
   failed: { title: '■ MISSION ABORTED', titleTone: 'bad', sys: 'ABORT', sysTone: 'bad' },
   complete: {
     title: '■ AFTER-ACTION REPORT · OP NIGHT ORBIT',
@@ -152,6 +172,8 @@ export class Screens {
   onBootType: (status: boolean) => void = () => {};
   /** The mouse moved onto a different button (a fainter tick, M11+). */
   onHover: () => void = () => {};
+  /** A training lesson was picked on the lesson list (M12). */
+  onLesson: (id: string) => void = () => {};
   private hovered: Element | null = null;
 
   private settings: Settings;
@@ -172,6 +194,12 @@ export class Screens {
   private bootLines = 0;
   private bootRender = '';
   private missionSeconds: number | null = null;
+  /** M12: training mode (the HOLD menu's words), the saved lesson list, the lesson picked. */
+  private training = false;
+  private progress: TrainingProgress = { best: {} };
+  private lessonSel = LESSONS[0].id;
+  private lessonResult: { id: string; seconds: number; first: boolean; best: boolean } | null =
+    null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -212,6 +240,7 @@ export class Screens {
           </div>
         </section>
         ${this.controlsHtml()}
+        ${this.lessonsHtml()}
         ${this.abortedHtml()}
         ${this.reportHtml()}
       </main>
@@ -228,6 +257,14 @@ export class Screens {
       if (b === this.hovered) return;
       this.hovered = b;
       if (b && !(b as HTMLButtonElement).disabled) this.onHover();
+    });
+    // The lesson list shows the details of the lesson under the focus (keyboard or mouse).
+    root.addEventListener('focusin', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-lesson]');
+      if (row?.dataset.lesson && row.dataset.lesson !== this.lessonSel) {
+        this.lessonSel = row.dataset.lesson;
+        this.renderLessonDetail();
+      }
     });
     window.addEventListener('keydown', (e) => this.key(e));
     // The sketch fills its frame (as tall as the order panel): refit when the frame resizes.
@@ -264,6 +301,7 @@ export class Screens {
         this.renderBriefing();
       }
       if (state === 'settings') this.renderSettings();
+      if (state === 'lessons') this.renderLessons();
       // The scanline wipe (restarted on every screen change; CSS skips it for reduced motion).
       this.root.classList.remove('wipe');
       void this.root.offsetWidth;
@@ -356,6 +394,33 @@ export class Screens {
       (events.length ? `<div class="tl-events">${this.eventsHtml(events)}</div>` : '');
   }
 
+  /**
+   * Training (M12): on, the HOLD menu offers RESTART LESSON and LESSON LIST; the lesson list
+   * shows `progress`, and `result` (a lesson just finished) on top, with the next one picked.
+   */
+  setTraining(
+    on: boolean,
+    progress: TrainingProgress,
+    result: { id: string; seconds: number; first: boolean; best: boolean } | null = null,
+  ): void {
+    if (on !== this.training) {
+      this.training = on;
+      this.el('holdMenu').innerHTML = this.pausedKeys()
+        .map((k) => keyButton(k))
+        .join('');
+    }
+    this.progress = progress;
+    this.lessonResult = result;
+    const ids = LESSONS.map((l) => l.id);
+    if (result) {
+      const i = ids.indexOf(result.id);
+      this.lessonSel = ids[Math.min(i + 1, ids.length - 1)];
+    } else {
+      this.lessonSel = nextLesson(progress, ids) ?? this.lessonSel;
+    }
+    if (this.state === 'lessons') this.renderLessons();
+  }
+
   /** A line under the HOLD menu (e.g. "click RESUME again" after a refused pointer lock). */
   setLockHint(text: string): void {
     this.text('lockHint', text);
@@ -437,7 +502,7 @@ export class Screens {
         <div class="cols hold-cols">
           <div class="panel br">
             <h1 class="hold-title">HOLD</h1>
-            <nav class="menu" aria-label="Hold menu">${MENU_KEYS.paused!.map((k) => keyButton(k)).join('')}</nav>
+            <nav class="menu" aria-label="Hold menu" data-k="holdMenu">${MENU_KEYS.paused!.map((k) => keyButton(k)).join('')}</nav>
             <div class="confirm" data-k="confirm" role="alertdialog" aria-label="Confirm">
               <span class="tone-warn" data-k="confirmText"></span>
               <div class="row-keys">${CONFIRM_KEYS.map((k) => keyButton(k, 'small')).join('')}</div>
@@ -472,6 +537,29 @@ export class Screens {
           .join('')}</div>`,
     ).join('');
     return `<section class="page" data-screen="controls"><div class="grid4">${groups}</div><p class="hint center" data-k="controlsNote">In flight, H shows these controls over the feed.</p></section>`;
+  }
+
+  private lessonsHtml(): string {
+    return `
+      <section class="page" data-screen="lessons">
+        <div class="cols lesson-cols">
+          <div class="panel br" aria-label="Lessons">
+            <h2 class="label row"><span>[A] LESSONS</span><span class="dim small" data-k="lessonCount"></span></h2>
+            <nav class="lesson-list" data-k="lessonList"></nav>
+          </div>
+          <div class="stack">
+            <div class="panel br lesson-result" data-k="lessonResult" aria-live="polite"></div>
+            <div class="panel br grow" aria-label="Lesson">
+              <h2 class="label" data-k="lessonNo"></h2>
+              <h1 class="lesson-title" data-k="lessonTitle"></h1>
+              <p class="lesson-summary" data-k="lessonSummary"></p>
+              <div class="caps" data-k="lessonKeys"></div>
+              <div class="kvs" data-k="lessonState"></div>
+              <p class="hint push">Mistakes never fail a lesson: the drill starts again and the FCO tells you why. The mission’s own calibration is unchanged.</p>
+            </div>
+          </div>
+        </div>
+      </section>`;
   }
 
   private abortedHtml(): string {
@@ -545,15 +633,21 @@ export class Screens {
           ? '[↑↓] ROW · [←→] CHANGE · [1–3] PAGE'
           : this.state === 'paused' || this.state === 'title'
             ? '[↑↓] SELECT · [ENTER] OK'
-            : '',
+            : this.state === 'lessons'
+              ? '[↑↓] SELECT · [1–9] START'
+              : '',
     );
     const c = this.el('confirm');
     c.classList.toggle('open', this.confirming !== null);
     this.text(
       'confirmText',
       this.confirming === 'quit'
-        ? 'QUIT TO THE TITLE? THIS RUN IS LOST.'
-        : 'RESTART THIS RUN? PROGRESS IS LOST.',
+        ? this.training
+          ? 'LEAVE THIS LESSON FOR THE LIST?'
+          : 'QUIT TO THE TITLE? THIS RUN IS LOST.'
+        : this.training
+          ? 'RESTART THIS LESSON FROM THE TOP?'
+          : 'RESTART THIS RUN? PROGRESS IS LOST.',
     );
   }
 
@@ -619,6 +713,53 @@ export class Screens {
       this.renderFrame();
       if (s.done) this.focusFirst();
     }
+  }
+
+  private renderLessons(): void {
+    const best = this.progress.best;
+    const done = LESSONS.filter((l) => best[l.id] !== undefined).length;
+    this.text('lessonCount', `${done} / ${LESSONS.length} DONE`);
+    this.el('lessonList').innerHTML = LESSONS.map((l) => {
+      const t = best[l.id];
+      const state =
+        t !== undefined
+          ? `<span class="tone-go">✓ ${lessonTime(t)}</span>`
+          : '<span class="dim">NEW</span>';
+      const sel = l.id === this.lessonSel ? ' selected' : '';
+      return `<button type="button" class="key lesson-row${sel}" data-lesson="${l.id}"><span class="arrow" aria-hidden="true">▶</span><span class="cap">[${l.number}]</span><span class="lname">${esc(l.title)}</span>${state}</button>`;
+    }).join('');
+    const r = this.lessonResult;
+    const box = this.el('lessonResult');
+    box.classList.toggle('open', r !== null);
+    if (r) {
+      const l = LESSONS.find((x) => x.id === r.id)!;
+      const note = r.first ? 'FIRST PASS' : r.best ? 'NEW BEST' : `BEST ${lessonTime(best[r.id])}`;
+      box.innerHTML = `<span class="tone-go">■ LESSON ${l.number} COMPLETE</span><span>${esc(l.title)} · ${lessonTime(r.seconds)}</span><span class="dim">${note}</span>`;
+    } else box.innerHTML = '';
+    this.renderLessonDetail();
+    if (this.state === 'lessons') this.renderFrame();
+  }
+
+  private renderLessonDetail(): void {
+    const l = LESSONS.find((x) => x.id === this.lessonSel) ?? LESSONS[0];
+    this.text('lessonNo', `[B] LESSON ${l.number} OF ${LESSONS.length}`);
+    this.text('lessonTitle', l.title);
+    this.text('lessonSummary', l.summary);
+    this.el('lessonKeys').innerHTML = l.keys
+      .map((k) => `<span class="kcap">${esc(k)}</span>`)
+      .join('');
+    const t = this.progress.best[l.id];
+    this.el('lessonState').innerHTML = rowsHtml([
+      {
+        label: 'STATUS',
+        value: t !== undefined ? 'DONE' : 'NOT STARTED',
+        tone: t !== undefined ? 'go' : 'plain',
+      },
+      { label: 'BEST TIME', value: t !== undefined ? lessonTime(t) : '—', tone: 'plain' },
+      { label: 'DRILLS', value: String(l.def.phases.length), tone: 'plain' },
+    ]);
+    for (const b of this.root.querySelectorAll<HTMLElement>('[data-lesson]'))
+      b.classList.toggle('selected', b.dataset.lesson === l.id);
   }
 
   private renderBriefing(): void {
@@ -725,14 +866,23 @@ export class Screens {
   /** The keys the current screen answers to. */
   private keys(): readonly Key[] {
     if (this.confirming) return CONFIRM_KEYS;
-    const keys = [...(MENU_KEYS[this.state] ?? []), ...this.barKeys()];
+    const menu = this.state === 'paused' ? this.pausedKeys() : (MENU_KEYS[this.state] ?? []);
+    const keys = [...menu, ...this.barKeys()];
     if (this.state === 'boot' && this.bootDone)
       keys.push({ cap: 'ENTER', label: 'CONTINUE', action: 'continue', tone: 'go' });
     return keys;
   }
 
+  /** The HOLD menu: the mission's, or a lesson's (M12). */
+  private pausedKeys(): readonly Key[] {
+    return this.training ? TRAINING_PAUSE_KEYS : MENU_KEYS.paused!;
+  }
+
   private press(a: Action): void {
     switch (a) {
+      case 'startLesson':
+        this.onLesson(this.lessonSel);
+        return;
       case 'next':
         this.pickParagraph(this.para + 1);
         return;
@@ -761,6 +911,13 @@ export class Screens {
 
   private click(e: MouseEvent): void {
     const target = e.target as HTMLElement;
+    const lesson = target.closest<HTMLElement>('[data-lesson]');
+    if (lesson?.dataset.lesson) {
+      e.stopPropagation();
+      this.lessonSel = lesson.dataset.lesson;
+      this.onLesson(lesson.dataset.lesson);
+      return;
+    }
     const btn = target.closest<HTMLElement>('[data-a]');
     if (btn) {
       e.stopPropagation();
@@ -805,6 +962,17 @@ export class Screens {
       e.preventDefault();
       this.arrow(arrow as 'Up' | 'Down' | 'Left' | 'Right');
       return;
+    }
+    // The lesson list: a number starts that lesson (M12).
+    if (this.state === 'lessons') {
+      const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+      const l = n ? LESSONS[Number(n[1]) - 1] : undefined;
+      if (l) {
+        e.preventDefault();
+        this.lessonSel = l.id;
+        this.onLesson(l.id);
+        return;
+      }
     }
     if (this.state === 'settings' && !this.confirming) {
       const n = /^(?:Digit|Numpad)([1-3])$/.exec(e.code);
@@ -867,6 +1035,11 @@ export class Screens {
 
   private focusFirst(): void {
     if (this.state === 'settings') return this.focusRow(this.settingsRow);
+    if (this.state === 'lessons') {
+      return this.root
+        .querySelector<HTMLElement>(`[data-lesson="${this.lessonSel}"]`)
+        ?.focus({ preventScroll: true });
+    }
     const go = this.focusables().find((k) => k.classList.contains('go')) ?? this.focusables()[0];
     go?.focus({ preventScroll: true });
   }

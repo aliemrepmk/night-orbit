@@ -66,6 +66,13 @@ import {
   type RunParts,
 } from '../mission/checkpoint';
 import { rateMission, ratingBreakdown, type MissionStats } from '../mission/stats';
+import { FAULT_LINES, LESSONS, lessonById, type Lesson } from '../mission/trainingDef';
+import {
+  loadProgress,
+  recordLesson,
+  saveProgress,
+  type TrainingProgress,
+} from '../mission/trainingProgress';
 import { briefingMap, gridRef, type MapGrid } from '../ui/briefingMap';
 import {
   afterAction,
@@ -235,6 +242,12 @@ export class Game {
   private endHold = 0;
   /** The briefing map's grid, for grid references on the incident report. */
   private readonly grid: MapGrid = briefingMap(MAP).grid;
+  /** M12: the training lesson being played (null: the mission), the saved lesson list, the
+   * lesson's own clock (drill resets don't restart it), and a mistake waiting to reset the drill. */
+  private lesson: Lesson | null = null;
+  private progress: TrainingProgress = loadProgress(browserStorage);
+  private lessonClock = 0;
+  private pendingFault: FailReason | null = null;
   /** Smoothed CPU time of one frame (simulation + render submission + HUD), ms, for F1 (M10). */
   private cpuMs = 0;
 
@@ -269,6 +282,7 @@ export class Game {
     this.screens.onSettings = (s) => this.applySettings(s, true);
     this.screens.onFocusMove = () => this.audio.beep(1700, 0.018, 0.035);
     this.screens.onHover = () => this.audio.play('uiHover');
+    this.screens.onLesson = (id) => this.startLesson(id);
     // The self test (user: "more military style"): a radio-teletype warble while it types, an
     // avionics double beep per status.
     let blip = 0;
@@ -305,7 +319,8 @@ export class Game {
     this.nextSeed = null;
     const cheats = import.meta.env.DEV || this.debug;
     const roll = rollTwists(this.seed, cheats ? twistsFromUrl(location.search) : []);
-    const b = createBattle(this.w, roll);
+    const b = createBattle(this.w, roll, this.lesson?.def ?? null);
+    this.pendingFault = null;
     this.roll = roll;
     this.bus = b.bus;
     this.units = b.units;
@@ -355,7 +370,14 @@ export class Game {
     // A blast near Ridgeback while they talk comes through their radio (user idea, 2026-11-29).
     this.bus.on('impact', (e) => this.radioBlast(e.pos.x, e.pos.z));
     this.bus.on('enemyShell', (e) => this.radioBlast(e.x, e.z));
-    this.bus.on('missionFailed', (e) => this.fail(e.reason));
+    // A lesson never fails (M12): a mistake resets the drill (on the next step, not mid-blast).
+    this.bus.on('missionFailed', (e) => {
+      if (this.lesson) this.pendingFault ??= e.reason;
+      else this.fail(e.reason);
+    });
+    this.bus.on('civilianKilled', () => {
+      if (this.lesson) this.pendingFault ??= 'civilian_casualties';
+    });
     // Sounds react to events (M9, `soundMap.ts`); nobody else needs to know about audio.
     this.audio.radioHiss(false); // a line cut off by the restart
     wireSounds(this.bus, this.audio, (x, z) =>
@@ -391,17 +413,24 @@ export class Game {
     // `?phase=village` starts at a phase (dev builds or ?debug=1).
     this.host.start(
       startAt ??
-        (cheats
-          ? phaseFromUrl(
-              location.search,
-              b.mission.phases.map((p) => p.id),
-            )
-          : undefined),
+        // A lesson puts Ridgeback where its first drill happens.
+        (this.lesson?.def.phases[0].id ||
+          (cheats
+            ? phaseFromUrl(
+                location.search,
+                b.mission.phases.map((p) => p.id),
+              )
+            : undefined)),
     );
     const t = this.units.teamPosition;
     this.gunship.reset(t.x, t.z);
-    // Calibration starts looking away from Ridgeback: finding their strobes is the first task.
-    const away = this.host.mission.phaseIndex === 0 ? CONFIG.mission.calibrationLookAway : [0, 0];
+    // Calibration starts looking away from Ridgeback: finding their strobes is the first task
+    // (so does the sensor lesson; a drill reset looks at Ridgeback).
+    const away = this.lesson
+      ? (!startAt && this.lesson.lookAway) || [0, 0]
+      : this.host.mission.phaseIndex === 0
+        ? CONFIG.mission.calibrationLookAway
+        : [0, 0];
     this.sensor.reset(t.x + away[0], t.z + away[1]);
   }
 
@@ -413,6 +442,11 @@ export class Game {
     switch (b) {
       case 'begin':
         this.go('begin');
+        break;
+      case 'training':
+        this.screens.setTraining(true, this.progress);
+        this.menuContext = {};
+        this.go('openTraining');
         break;
       case 'deploy':
       case 'resume':
@@ -429,6 +463,7 @@ export class Game {
       case 'retry':
       case 'again':
         this.newRun(b === 'again'); // retry the same run; PLAY AGAIN rolls new events
+        this.lessonClock = 0; // a lesson restarts from the top
         this.go('restart');
         this.screens.setLockHint('');
         this.input.requestLock();
@@ -446,9 +481,26 @@ export class Game {
         this.go('openControls');
         break;
       case 'back':
+        if (this.flow.state === 'lessons') {
+          // Leaving training: the next BEGIN MISSION gets a fresh mission run.
+          this.lesson = null;
+          this.newRun(true);
+          this.deployed = false;
+          this.screens.setTraining(false, this.progress);
+          this.go('closeTraining');
+          break;
+        }
         this.go(this.flow.state === 'controls' ? 'closeControls' : 'closeSettings');
         break;
       case 'quit':
+        if (this.lesson) {
+          // A lesson's LESSON LIST: back to the list (the run behind it is rebuilt on the next pick).
+          this.deployed = false;
+          this.screens.setTraining(true, this.progress);
+          this.menuContext = {};
+          this.go('quit');
+          break;
+        }
         // Back to the title: this run is thrown away, the next deploy is a fresh one.
         if (this.flow.state !== 'briefing') {
           this.newRun(true);
@@ -457,6 +509,53 @@ export class Game {
         this.go('quit');
         break;
     }
+  }
+
+  /** M12: a lesson picked on the lesson list: build its run and start aiming. */
+  private startLesson(id: string): void {
+    const l = lessonById(id);
+    if (!l) return;
+    this.audio.unlock();
+    this.preloadVoices();
+    this.audio.play('uiClick');
+    this.lesson = l;
+    this.newRun(true);
+    this.lessonClock = 0;
+    this.screens.setLockHint('');
+    this.input.requestLock(); // aiming starts play (`lockGained`)
+  }
+
+  /**
+   * M12: a mistake in a lesson (Ridgeback, a villager, the clinic, the gunship lost) rebuilds
+   * the run at the start of the current drill, and the FCO says what went wrong.
+   */
+  private resetDrill(reason: FailReason): void {
+    const drill = this.host.mission.phase?.id;
+    this.newRun(false, drill);
+    this.host.radio.say('FCO', FAULT_LINES[reason], 4);
+    this.sensorFx.triggerSwitch(); // the feed blinks: a fresh start
+  }
+
+  /** M12: a lesson completed: save its time and go back to the lesson list. */
+  private finishLesson(l: Lesson): void {
+    const r = recordLesson(this.progress, l.id, this.lessonClock);
+    this.progress = r.progress;
+    if (!saveProgress(browserStorage, this.progress)) {
+      this.screens.setStorageHint(
+        'This browser blocks saving: progress lasts until the page closes.',
+      );
+    }
+    const course = LESSONS.every((x) => this.progress.best[x.id] !== undefined);
+    this.screens.setTraining(true, this.progress, {
+      id: l.id,
+      seconds: this.lessonClock,
+      first: r.first,
+      best: r.best,
+    });
+    this.menuContext = { lesson: course && r.first ? 'course' : 'done' };
+    this.deployed = false;
+    this.go('complete');
+    if (document.pointerLockElement) document.exitPointerLock();
   }
 
   private applySettings(s: Settings, save: boolean): void {
@@ -514,6 +613,9 @@ export class Game {
     if (this.deployed && (held === 'paused' || held === 'settings' || held === 'controls')) return;
     // Behind the title and end screens the orbit keeps drifting, but nobody fights.
     const playing = this.flow.playing;
+    if (playing && this.pendingFault && this.host.mission.status !== 'complete')
+      this.resetDrill(this.pendingFault);
+    if (playing && this.lesson) this.lessonClock += dt;
     this.gunship.update(dt);
     this.sensor.update(dt);
     this.calloutCooldown = Math.max(0, this.calloutCooldown - dt);
@@ -697,17 +799,23 @@ export class Game {
     // T: aim a strike (gun run → bomb → back to the guns). While aiming, the trigger calls the
     // strike on the marked ground point and the wheel turns the gun run's direction.
     // C (M11 Phase C): ask the FCO for the biggest threat near Ridgeback.
-    if (this.input.wasPressed('KeyC') && this.calloutCooldown <= 0) this.callout();
+    if (this.input.wasPressed('KeyC') && this.calloutCooldown <= 0) {
+      this.callout();
+      this.host.playerDid('callout');
+    }
     // R (M11 Phase B): order Ridgeback to HOLD, or to MOVE on again.
     if (this.input.wasPressed('KeyR')) {
       const sq = this.units.squad;
       const o = toggleHold({ ordered: sq.ordered, scriptedHold: sq.arrived });
       sq.ordered = o.ordered;
       this.host.chatter.say(o.reply);
+      this.host.playerDid(o.ordered ? 'order:hold' : 'order:move'); // training (M12)
     }
     if (this.input.wasPressed('KeyT')) {
       const before = this.air.mode;
-      if (this.air.cycleMode() === 'gunrun' && before === null) {
+      const mode = this.air.cycleMode();
+      if (mode) this.host.playerDid(`aim:${mode}`);
+      if (mode === 'gunrun' && before === null) {
         // Start with the run heading away from the aircraft (up the screen).
         const g = this.gunship.position;
         this.air.axis = Math.atan2(this.sensor.aim.x - g.x, this.sensor.aim.z - g.z);
@@ -719,7 +827,10 @@ export class Game {
     this.fireHeld = trigger.gunHeld;
     this.fireClicks += trigger.gunClicks;
     if (this.air.mode !== null) {
-      if (wheel !== 0) this.air.rotateAxis(Math.sign(wheel) * CONFIG.airSupport.axisStepRad);
+      if (wheel !== 0) {
+        this.air.rotateAxis(Math.sign(wheel) * CONFIG.airSupport.axisStepRad);
+        this.host.playerDid('turned');
+      }
       if (trigger.strikeClicks > 0) {
         const { x, z } = this.sensor.aim;
         const axis = this.air.axis;
@@ -742,12 +853,16 @@ export class Game {
       }
     } else if (wheel !== 0) {
       this.sensor.cycleWeapon(wheel > 0 ? 1 : -1);
+      this.host.playerDid('cycled');
     }
 
     if (this.input.wasPressed('Digit1')) this.sensor.selectWeapon('25');
     if (this.input.wasPressed('Digit2')) this.sensor.selectWeapon('40');
     if (this.input.wasPressed('Digit3')) this.sensor.selectWeapon('105');
-    if (this.input.wasPressed('KeyQ')) this.sensor.cycleWeapon(1);
+    if (this.input.wasPressed('KeyQ')) {
+      this.sensor.cycleWeapon(1);
+      this.host.playerDid('cycled');
+    }
     // Calibration: "select the 40 mm" completes while the 40 mm is selected (the prompt clears
     // the flag, and the previous prompt left a different gun selected, so a key press is needed).
     this.host.playerDid(`weapon${this.sensor.weapon}`);
@@ -767,11 +882,15 @@ export class Game {
       this.sensorMode = nextSensorMode(this.sensorMode);
       this.sensorFx.triggerSwitch();
       this.host.playerDid('sensor');
+      this.host.playerDid(`mode:${this.sensorMode}`);
     }
     // X: flares (M8+ Phase E) — decoy a missile in flight; wasted if nothing is inbound.
     if (this.input.wasPressed('KeyX')) this.airDefense.dropFlares(this.gunship);
     if (this.input.wasPressed('F1')) this.debug = !this.debug;
-    if (this.input.wasPressed('KeyH')) this.help = !this.help;
+    if (this.input.wasPressed('KeyH')) {
+      this.help = !this.help;
+      this.host.playerDid('help');
+    }
     if (this.overlay) {
       this.handleCheats();
       if (this.input.wasPressed('F2')) this.overlay.toggle();
@@ -835,6 +954,7 @@ export class Game {
   /** Mission complete: Ridgeback is out. Freeze the fight and show the stats and rating. */
   private complete(): void {
     if (this.flow.ended) return;
+    if (this.lesson) return this.finishLesson(this.lesson);
     const s = this.stats.summary(this.units.team.taken, this.missionClock, this.host.bonuses);
     const st = this.stats;
     const report = afterAction({
@@ -1204,6 +1324,7 @@ export class Game {
     }
     cam.updateMatrixWorld();
     const swap = this.input.isHeld('KeyV');
+    if (swap) this.host.playerDid('killcam');
     this.killCam = { label: pose.label, swapped: swap };
     return { camera: cam, sensor: this.sensor.camera, swap };
   }
@@ -1340,8 +1461,8 @@ export class Game {
     const id = this.host.mission.phase?.id;
     if (id && this.phaseLog[this.phaseLog.length - 1]?.id !== id) {
       this.phaseLog.push({ id, at: this.missionClock });
-      // M11 Phase A: a phase start is a checkpoint.
-      const cp = captureCheckpoint(this.runParts(), this.missionClock);
+      // M11 Phase A: a phase start is a checkpoint (a lesson's drills reset on their own).
+      const cp = this.lesson ? null : captureCheckpoint(this.runParts(), this.missionClock);
       if (cp && cp.phaseIndex > 0) {
         this.checkpoint = { cp, phaseLog: [...this.phaseLog], teamLowest: this.teamLowest };
       }
@@ -1358,8 +1479,10 @@ export class Game {
     };
     return holdStatus({
       objective: this.host.mission.objective,
-      phase: this.host.mission.phase?.id,
-      seconds: this.missionClock,
+      phase: this.lesson
+        ? `LESSON ${this.lesson.number} · ${this.lesson.title}`
+        : this.host.mission.phase?.id,
+      seconds: this.lesson ? this.lessonClock : this.missionClock,
       team: this.units.team.value / this.units.team.max,
       hull: this.airDefense.hull / CONFIG.airDefense.hull,
       guns: { '25': gun('25'), '40': gun('40'), '105': gun('105') },
@@ -1379,7 +1502,9 @@ export class Game {
     if (state === 'playing') this.deployed = true;
     // M10+: the screens carry their own status (HOLD card, reports), so the HUD shows only in flight.
     this.hud.show(state === 'playing');
-    this.screens.setMissionTime(this.deployed ? this.missionClock : null);
+    // A lesson shows its own clock (a drill reset restarts the run's, M12).
+    const clock = this.lesson ? this.lessonClock : this.missionClock;
+    this.screens.setMissionTime(this.deployed ? clock : null);
     if (state === 'paused') this.screens.setHold(this.holdSnapshot(), this.comms);
     this.screens.show(state);
     // The engine drone: far off on the title and briefing, full in the air, muffled behind menus.

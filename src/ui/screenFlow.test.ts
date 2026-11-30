@@ -89,4 +89,25 @@ describe('ScreenFlow', () => {
     expect(run('begin', 'quit').state).toBe('title');
     expect(run('openSettings', 'quit').state).toBe('settings');
   });
+
+  it('training (M12): title → lesson list → a lesson; quitting or finishing returns to the list', () => {
+    expect(run('openTraining').state).toBe('lessons');
+    expect(run('openTraining', 'lockGained').state).toBe('playing');
+    expect(run('openTraining', 'lockGained', 'lockLost', 'quit').state).toBe('lessons');
+    expect(run('openTraining', 'lockGained', 'complete').state).toBe('lessons');
+    const back = run('openTraining', 'closeTraining');
+    expect(back.state).toBe('title');
+    expect(back.training).toBe(false);
+    // Back in the mission, quitting and finishing work as before.
+    expect(run('openTraining', 'closeTraining', 'begin', 'lockGained', 'complete').state).toBe(
+      'complete',
+    );
+  });
+
+  it('a lesson never fails, and the lesson list opens the controls and comes back', () => {
+    expect(run('openTraining', 'lockGained', 'fail').state).toBe('playing');
+    expect(run('openTraining', 'openControls').state).toBe('controls');
+    expect(run('openTraining', 'openControls', 'closeControls').state).toBe('lessons');
+    expect(run('begin', 'openTraining').state).toBe('briefing');
+  });
 });

@@ -12,6 +12,8 @@ export type Screen =
   | 'paused'
   | 'settings'
   | 'controls'
+  /** The training course's lesson list (M12), from the title. */
+  | 'lessons'
   | 'failed'
   | 'complete';
 
@@ -30,6 +32,9 @@ export type ScreenAction =
   /** The controls page (M10+), from the title, the briefing or the pause screen. */
   | 'openControls'
   | 'closeControls'
+  /** Title ⇄ the lesson list (M12): training mode on / off. */
+  | 'openTraining'
+  | 'closeTraining'
   /** Back to the title from the briefing, pause or end screens (the run is thrown away). */
   | 'quit'
   /** A fresh run was set up (pause / fail / complete screens); it waits paused until aiming starts. */
@@ -41,12 +46,18 @@ export type ScreenAction =
  * The screen state machine (M8), pure. Aiming is what starts play: the briefing's DEPLOY,
  * RESUME and RETRY all request pointer lock, and `lockGained` moves to `playing`. Losing the
  * lock (Esc) pauses. A restart lands on `paused` so a refused lock still leaves a RESUME button.
+ *
+ * Training (M12): the lesson list starts a lesson the same way (aiming starts play); while in
+ * training, quitting and finishing a lesson go back to the lesson list instead of the title.
+ * A lesson never fails (the game resets the drill instead).
  */
 export class ScreenFlow {
   /** Where `closeSettings` goes back to. */
   private settingsFrom: Screen = 'title';
   /** Where `closeControls` goes back to. */
   private controlsFrom: Screen = 'title';
+  /** True from the lesson list until back on the title. */
+  training = false;
 
   /** `intro` for the game's first screen (then `boot`); the tests start on the title. */
   constructor(public state: Screen = 'title') {}
@@ -64,7 +75,7 @@ export class ScreenFlow {
         if (s === 'title') this.state = 'briefing';
         break;
       case 'lockGained':
-        if (s === 'briefing' || s === 'paused') this.state = 'playing';
+        if (s === 'briefing' || s === 'paused' || s === 'lessons') this.state = 'playing';
         break;
       case 'lockLost':
         if (s === 'playing') this.state = 'paused';
@@ -79,7 +90,7 @@ export class ScreenFlow {
         if (s === 'settings') this.state = this.settingsFrom;
         break;
       case 'openControls':
-        if (s === 'title' || s === 'briefing' || s === 'paused') {
+        if (s === 'title' || s === 'briefing' || s === 'paused' || s === 'lessons') {
           this.controlsFrom = s;
           this.state = 'controls';
         }
@@ -87,18 +98,30 @@ export class ScreenFlow {
       case 'closeControls':
         if (s === 'controls') this.state = this.controlsFrom;
         break;
+      case 'openTraining':
+        if (s === 'title') {
+          this.training = true;
+          this.state = 'lessons';
+        }
+        break;
+      case 'closeTraining':
+        if (s === 'lessons') {
+          this.training = false;
+          this.state = 'title';
+        }
+        break;
       case 'quit':
         if (s === 'briefing' || s === 'paused' || s === 'failed' || s === 'complete')
-          this.state = 'title';
+          this.state = this.training ? 'lessons' : 'title';
         break;
       case 'restart':
         if (s === 'paused' || s === 'failed' || s === 'complete') this.state = 'paused';
         break;
       case 'fail':
-        if (s === 'playing' || s === 'paused') this.state = 'failed';
+        if ((s === 'playing' || s === 'paused') && !this.training) this.state = 'failed';
         break;
       case 'complete':
-        if (s === 'playing') this.state = 'complete';
+        if (s === 'playing') this.state = this.training ? 'lessons' : 'complete';
         break;
     }
     return this.state;
