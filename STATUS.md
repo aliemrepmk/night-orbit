@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-30 (M12 training course built; waiting for the user's play test)_
+_Last updated: 2026-11-30 (M12 training course built and its 81 clips recorded; waiting for the user's play test)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -28,7 +28,7 @@ every session.
 | **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                       |
 | **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                        |
 | **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; committed, not pushed |
-| **M12** Training course                 | 🔨 Built 2026-11-30 (9 lessons, Chrome-checked); 81 new lines to record; play test (§3.0c) pending      |
+| **M12** Training course                 | 🔨 Built 2026-11-30 (9 lessons, Chrome-checked); 81 clips recorded; play test (§3.0c) pending      |
 
 **Automated checks (last run):** `npm run check` all green (typecheck, lint, **808 tests in 94 files**, plus the
 balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈837 kB JS, 235 kB gzipped; voice clips 5.7 MB, fetched after the first click; fonts ≈30 kB
@@ -100,7 +100,7 @@ STATUS.md                  this file
 CLAUDE.md                  short instructions auto-loaded by Claude Code sessions
 index.html                 canvas, HUD root, screen root (starts on the boot screen)
 public/licenses/           M10+: the bundled fonts' SIL OFL licence texts (shipped in dist/)
-public/voice/              M11: 246 recorded clips (`<voiceKey>.mp3`) + manifest.json (keys + what each was recorded with)
+public/voice/              327 recorded clips (246 from M11 + 81 training, `<voiceKey>.mp3`) + manifest.json (keys + what each was recorded with)
 voice.config.json          M11: ElevenLabs model (eleven_v3), format, settings, voice ids and delivery tags
 .env.local                 (git-ignored, not in the repo) ELEVENLABS_API_KEY for `npm run voice`
 public/favicon.svg         the tab icon: the 105 mm reticle brackets (green) and crosshair on console black;
@@ -312,8 +312,7 @@ starts at that phase. F1 also shows the mission phase/step and active cheats.
 
 ### 3.0c M12 play test (pending): "every lesson teaches its keys, can't soft-lock, and a mistake resets the drill with a reason"
 
-First run `npm run voice` (81 new lines, ≈5,600 characters of text, ≈8,300 with the delivery tags).
-Then `npm run dev` → title → `[2] TRAINING`:
+The 81 lesson clips are recorded (user, 2026-11-30). Run `npm run dev` → title → `[2] TRAINING`:
 
 - [ ] The lesson list shows nine lessons; ↑↓ / mouse shows each one's details; `1`–`9` or ENTER starts one.
 - [ ] Each lesson's FCO lines are voiced and the objective line says what to do; a hint repeats if you wait.
@@ -670,8 +669,7 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 ## 4. Next steps
 
 1. **M12 — training course: the user's play test** (§3.0c). Built and Chrome-checked 2026-11-30.
-   First record the 81 new lines with `npm run voice` (≈8,300 characters with tags); text + blip
-   until then.
+   The 81 lesson clips are recorded and committed (327 clips in all).
 2. **Push** the local commits (M11, voice-over, menu audio, M12); Pages redeploys with the clips.
 3. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
    carry gunfire under fire, and blasts near them overload the mic. Levels in `CONFIG.radioBattle`.
@@ -1236,6 +1234,7 @@ _(Fill in after testing.)_
 | 2026-11-29 | M11 F end of mission (user) | Last line ("wheels up") cut off by the score screen | Score screen waits for story lines (max 12 s); Chrome: screen 4.8 s after the line |
 | 2026-11-29 | Menu audio + all 246 clips (user) | "Everything seems good" | Clips committed |
 | 2026-11-29 | Intro page + military self-test sound (user) | "Seems and sounds good" | None |
+| 2026-11-30 | `npm run voice` for M12 (user) | 81 training clips recorded; `voice:dry` reports 0 missing of 327 | Clips committed |
 
 ## 7. How to resume in a new session
 
