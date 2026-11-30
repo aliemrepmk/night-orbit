@@ -379,6 +379,16 @@ export const CONFIG = {
     heloHurtFraction: 0.5,
   },
 
+  /** The training course (M12): nine lessons from the title's TRAINING key. */
+  training: {
+    /** A scripted missile drill tops the flares up to at least this many first. */
+    minFlares: 2,
+    /** Seconds between a training hint and its repeat while the player hasn't done it yet. */
+    remindSeconds: 15,
+    /** Where the lesson list is saved. */
+    storageKey: 'nightOrbit.training',
+  },
+
   /** Subtitled radio (PLAN.md §7.15). */
   radio: {
     /** A line stays on air for base + per-character seconds, at most `maxSeconds`. */

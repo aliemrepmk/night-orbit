@@ -1,3 +1,4 @@
+import type { MissionDef } from './missionTypes';
 import type { TwistRoll } from './twists';
 import { createBattle, createWorld, type StaticWorld } from './battle';
 
@@ -6,8 +7,12 @@ import { createBattle, createWorld, type StaticWorld } from './battle';
  * the auto-play and host tests and for headless tuning runs. No renderer, no DOM. Pass a
  * `world` to reuse one (a restart, M8).
  */
-export function headlessGame(world: StaticWorld = createWorld(), roll?: TwistRoll) {
-  const b = createBattle(world, roll);
+export function headlessGame(
+  world: StaticWorld = createWorld(),
+  roll?: TwistRoll,
+  lesson: MissionDef | null = null,
+) {
+  const b = createBattle(world, roll, lesson);
   const failures: string[] = [];
   b.bus.on('missionFailed', (e) => failures.push(e.reason));
   return { ...b, world, failures, footprints: world.footprints };

@@ -1,6 +1,7 @@
 import { HOST_LINES, HOST_SPEAKERS } from '../mission/MissionHost';
 import { POOLS } from '../mission/lines';
 import { buildMission } from '../mission/missionDef';
+import { trainingScripts } from '../mission/trainingDef';
 import type { Speaker } from '../mission/missionTypes';
 import { EXTRACTIONS, rollTwists, SIDE_ORDER } from '../mission/twists';
 import { allMenuLines } from './menuLines';
@@ -60,6 +61,7 @@ export function allVoiceLines(): Map<string, VoiceLine> {
     add(out, HOST_SPEAKERS[k], HOST_LINES[k]);
   }
   for (const l of allMenuLines()) add(out, l.speaker, l.text);
+  scriptLines(trainingScripts(), out); // M12: the training course and its drill resets
   return out;
 }
 

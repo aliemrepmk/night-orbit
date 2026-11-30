@@ -14,6 +14,8 @@ const HELI_ORDER: readonly HelicopterStage[] = ['none', 'inbound', 'landed', 'bo
 export interface MissionWorld {
   teamReached(route: string): boolean;
   enemiesInZone(zone: ZoneId): number;
+  /** Living enemy soldiers anywhere, plus those still queued (M12). */
+  enemiesAlive(): number;
   vehiclesAlive(tag: string): number;
   helicopterStage(): HelicopterStage;
   perform(action: Action): void;
@@ -139,6 +141,8 @@ export class Mission {
         return w.teamReached(c.route);
       case 'zoneEnemiesBelow':
         return w.enemiesInZone(c.zone) < c.count;
+      case 'enemiesBelow':
+        return w.enemiesAlive() < c.count;
       case 'vehiclesDestroyed':
         return w.vehiclesAlive(c.tag) === 0;
       case 'timerDone': {

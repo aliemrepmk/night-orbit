@@ -28,6 +28,8 @@ export const helicopter = (state: 'landed' | 'boarded' | 'departed'): Condition 
   kind: 'helicopter',
   state,
 });
+/** Fewer than `count` enemy soldiers alive or on their way, anywhere (M12 training drills). */
+export const enemiesBelow = (count: number): Condition => ({ kind: 'enemiesBelow', count });
 export const flag = (name: string): Condition => ({ kind: 'flag', name });
 export const allOf = (...all: Condition[]): Condition => ({ kind: 'allOf', all });
 export const anyOf = (...any: Condition[]): Condition => ({ kind: 'anyOf', any });
@@ -44,6 +46,8 @@ export const setObjective = (text: string): Action => ({ kind: 'setObjective', t
 export const setOrbitFocus = (zone: ZoneId | null): Action => ({ kind: 'setOrbitFocus', zone });
 export const spawnWave = (site: string, count: number, type?: InfantryType): Action =>
   type ? { kind: 'spawnWave', site, count, type } : { kind: 'spawnWave', site, count };
+/** A missile launched at the gunship from `at` (M12 training). */
+export const launchMissile = (at: Vec2): Action => ({ kind: 'launchMissile', at });
 /** Bring an AA emplacement into action (M8+ Phase E). */
 export const activateAA = (site: string): Action => ({ kind: 'activateAA', site });
 export const spawnConvoy = (path: string, vehicles: VehicleType[], tag: string): Action => ({

@@ -7,6 +7,7 @@ import {
   anyOf,
   clearFlag,
   completeMission,
+  enemiesBelow,
   flag,
   helicopter,
   moveTeam,
@@ -30,6 +31,7 @@ function fakeWorld() {
   const w = {
     reached: new Set<string>(),
     enemies: {} as Partial<Record<ZoneId, number>>,
+    anywhere: 0,
     vehicles: {} as Record<string, number>,
     heli: 'none' as HelicopterStage,
     done: [] as Action[],
@@ -37,6 +39,7 @@ function fakeWorld() {
   const world: MissionWorld = {
     teamReached: (r) => w.reached.has(r),
     enemiesInZone: (z) => w.enemies[z] ?? 0,
+    enemiesAlive: () => w.anywhere,
     vehiclesAlive: (t) => w.vehicles[t] ?? 0,
     helicopterStage: () => w.heli,
     perform: (a) => w.done.push(a),
@@ -214,6 +217,18 @@ describe('Mission conditions', () => {
     tick(m, 1);
     expect(m.status).toBe('running');
     w.vehicles.convoy = 0;
+    tick(m, 0.2);
+    expect(m.status).toBe('complete');
+  });
+
+  it('enemiesBelow (M12 training): counts every enemy on the map, queued ones included', () => {
+    const { w, world } = fakeWorld();
+    w.anywhere = 3;
+    const m = new Mission(one(enemiesBelow(1)), world);
+    m.start();
+    tick(m, 1);
+    expect(m.status).toBe('running');
+    w.anywhere = 0;
     tick(m, 0.2);
     expect(m.status).toBe('complete');
   });

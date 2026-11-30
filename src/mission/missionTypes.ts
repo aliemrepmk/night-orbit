@@ -35,6 +35,8 @@ export type Condition =
   | { readonly kind: 'timerBelow'; readonly id: string; readonly seconds: number }
   /** The extraction helicopter is in `state` (or past it). */
   | { readonly kind: 'helicopter'; readonly state: 'landed' | 'boarded' | 'departed' }
+  /** Fewer than `count` living enemy soldiers on the whole map (queued ones count too; M12). */
+  | { readonly kind: 'enemiesBelow'; readonly count: number }
   /** A flag set by an action or by the game (player prompts: `slewed`, `weapon25`, …). */
   | { readonly kind: 'flag'; readonly name: string }
   | { readonly kind: 'allOf'; readonly all: readonly Condition[] }
@@ -58,6 +60,8 @@ export type Action =
       /** Every soldier of this type (default: riflemen and the odd machine gunner). */
       readonly type?: InfantryType;
     }
+  /** A MANPADS missile launched at the gunship from `at` (training, M12). */
+  | { readonly kind: 'launchMissile'; readonly at: Vec2 }
   /** Bring the AA gun emplacement `site` into action (M8+ Phase E). */
   | { readonly kind: 'activateAA'; readonly site: string }
   // ---- Twists (M8+ Phase F) ----

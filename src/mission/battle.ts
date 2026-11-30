@@ -19,6 +19,7 @@ import { inForest } from '../world/forest';
 import { ORDNANCE } from '../gunship/airSupportDefs';
 import type { Footprint } from './clinic';
 import { buildMission, DEFAULT_ROLL } from './missionDef';
+import type { MissionDef } from './missionTypes';
 import type { TwistRoll } from './twists';
 import { MissionHost } from './MissionHost';
 import { MissionStats } from './stats';
@@ -48,8 +49,15 @@ export type StaticWorld = ReturnType<typeof createWorld>;
  * spawner, the mission script and the end-screen stats. A restart throws this away and makes
  * a new one on the same static world, so nothing from the last run leaks into the next (the
  * fixed seeds make every run start the same way).
+ *
+ * `lesson`: a training lesson's script instead of the mission (M12). Ridgeback can't be worn
+ * down there (a lesson teaches, it doesn't fail), and mistakes reset the drill (`Game`).
  */
-export function createBattle(w: StaticWorld, roll: TwistRoll = DEFAULT_ROLL) {
+export function createBattle(
+  w: StaticWorld,
+  roll: TwistRoll = DEFAULT_ROLL,
+  lesson: MissionDef | null = null,
+) {
   // The world's cover points are shared: free every reservation the last run left behind.
   w.world.cover.releaseAll();
   const bus = new EventBus<GameEvents>();
@@ -107,7 +115,7 @@ export function createBattle(w: StaticWorld, roll: TwistRoll = DEFAULT_ROLL) {
   };
   // Villagers (M11 Phase D): walking between the village houses' doors.
   const civilians = new Civilians(units, villageDoors(MAP.buildings), createRng(3030));
-  const mission = buildMission(roll);
+  const mission = lesson ?? buildMission(roll);
   const host = new MissionHost(mission, {
     map: MAP,
     bus,
@@ -119,7 +127,9 @@ export function createBattle(w: StaticWorld, roll: TwistRoll = DEFAULT_ROLL) {
     rng: createRng(9090),
     airDefense,
     civilians,
+    training: lesson !== null,
   });
+  if (lesson) units.team.invulnerable = true;
   const stats = new MissionStats(bus);
   // The fuel depot's tanks: every impact near them hurts them (fresh each run).
   const depot = new Explosives(w.world.explosives);

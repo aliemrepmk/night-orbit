@@ -2,6 +2,7 @@ import type { Civilians } from '../units/Civilians';
 import { describePlace, landmarks } from './landmarks';
 import { INFANTRY } from '../units/unitDefs';
 import type { AirDefense } from '../combat/AirDefense';
+import { Vector3 } from 'three';
 import { Path } from '../ai/Paths';
 import { CONFIG } from '../config';
 import type { EventBus } from '../core/EventBus';
@@ -53,6 +54,11 @@ export interface MissionHostDeps {
   readonly airDefense?: AirDefense;
   /** Villagers (M11 Phase D): scared by impacts, walked every step. */
   readonly civilians?: Civilians;
+  /**
+   * A training lesson (M12): lines keep their place in the queue across drills (each drill is a
+   * phase), and dead villagers never fail it (the game resets the drill instead).
+   */
+  readonly training?: boolean;
 }
 
 /**
@@ -130,7 +136,7 @@ export class MissionHost implements MissionWorld {
     bus.on('enemyShell', (e) => d.civilians?.scare(e.x, e.z));
     bus.on('civilianKilled', () => {
       this.civiliansKilled++;
-      if (this.mission.status !== 'running') return;
+      if (this.mission.status !== 'running' || d.training) return;
       if (this.civiliansKilled >= CONFIG.civilians.failAt) {
         bus.emit('missionFailed', { reason: 'civilian_casualties' });
       } else {
@@ -138,6 +144,18 @@ export class MissionHost implements MissionWorld {
       }
     });
     bus.on('missionFailed', () => this.mission.fail());
+    // What the player did, as flags a training step can wait on (M12): `fired:40`, `kill:105`,
+    // `strike:gunrun`, `decoyed`, `dangerClose`.
+    const did = (f: string) => this.mission.setFlag(f);
+    bus.on('shotFired', (e) => did(`fired:${e.weapon}`));
+    bus.on('unitKilled', (e) => {
+      if (e.by !== 'team') did(`kill:${e.by}`);
+    });
+    bus.on('strikeCalled', (e) => did(`strike:${e.strike}`));
+    bus.on('flares', (e) => {
+      if (e.result === 'decoyed') did('decoyed');
+    });
+    bus.on('dangerClose', () => did('dangerClose'));
     // Air defense (M8+ Phase E): the crew calls what is happening to the aircraft.
     bus.on('aaFiring', () => this.chatter.say('aaFiring'));
     bus.on('aaDestroyed', (e) => {
@@ -200,6 +218,7 @@ export class MissionHost implements MissionWorld {
     this.clinicMarkLeft = Math.max(0, this.clinicMarkLeft - dt);
     const onClinic =
       nearestFootprint(this.d.protectedFootprints, aim.x, aim.z) < this.cfg.clinicHoverRadius;
+    if (onClinic) this.mission.setFlag('onClinic'); // training: look at the clinic
     this.chatter.update(dt, onClinic, !units.team.underFire && units.aliveEnemies === 0);
     this.radio.update(dt);
   }
@@ -216,6 +235,10 @@ export class MissionHost implements MissionWorld {
     return this.d.units.enemiesWithin(z.center[0], z.center[1], z.radius) + this.d.spawner.queued;
   }
 
+  enemiesAlive(): number {
+    return this.d.units.aliveEnemies + this.d.spawner.queued;
+  }
+
   vehiclesAlive(tag: string): number {
     return this.d.vehicles.aliveTagged(tag);
   }
@@ -225,7 +248,7 @@ export class MissionHost implements MissionWorld {
   }
 
   phaseEntered(): void {
-    this.radio.dropWaiting();
+    if (!this.d.training) this.radio.dropWaiting();
   }
 
   perform(a: Action): void {
@@ -240,6 +263,15 @@ export class MissionHost implements MissionWorld {
       case 'spawnWave':
         spawner.queueAt(units, a.site, a.count, a.type);
         return;
+      case 'launchMissile': {
+        const ad = this.d.airDefense;
+        if (!ad) return;
+        // A drill can always be done: never leave the player without a flare for it.
+        ad.flares = Math.max(ad.flares, CONFIG.training.minFlares);
+        const [x, z] = a.at;
+        ad.launch(new Vector3(x, this.d.groundAt(x, z) + 1.5, z));
+        return;
+      }
       case 'activateAA':
         this.d.airDefense?.activate(a.site);
         return;
