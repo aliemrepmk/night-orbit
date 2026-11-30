@@ -120,3 +120,12 @@ export function voicePrompt(line: VoiceLine, tags: DeliveryTags | undefined): st
   const tag = tags.speakers?.[line.speaker]?.[d] ?? tags[d] ?? '';
   return tag ? `${tag} ${line.text}` : line.text;
 }
+
+/**
+ * The line on air that still needs its voice when play starts or resumes, or null. A line keyed
+ * while no one is flying (the mission's first line goes on air when the run is set up, behind the
+ * title and briefing) never got its clip; one already voiced (a pause cut it) is not said again.
+ */
+export function unvoicedLine<L>(onAir: L | null, voiced: L | null): L | null {
+  return onAir && onAir !== voiced ? onAir : null;
+}

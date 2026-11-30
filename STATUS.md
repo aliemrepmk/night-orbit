@@ -1105,6 +1105,11 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     sine blips keyed between mark and space tones 2125/2295 Hz (`dataBlipHz`, `menuAudio.rttyHz`),
     and two equal 1 kHz avionics beeps as each status prints (`uiBootOk`). Chrome: intro → boot on
     click, 117 blips on both tones, 9 double beeps, Enter → title.
+97. **First line never voiced (bug, user, 2026-11-30).** The mission's first FCO line goes on air
+    when the run is set up (behind the title and briefing), and a line keyed while not flying skips
+    its clip, so "Lantern, FCO. Ridgeback is at the OP…" stayed text-only on every run. Now the line
+    on air is voiced when play starts if it never was (`unvoicedLine`, by line identity, so a line a
+    pause cut is not said again). Chrome: deploy → the 5.4 s clip plays; pause/resume → no replay.
 
 ---
 

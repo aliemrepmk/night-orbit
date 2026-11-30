@@ -50,10 +50,11 @@ import { calloutLine, pickCallout, type CalloutContact } from '../mission/callou
 import { UNIT_WEIGHT } from '../mission/gunnerBot';
 import { describePlace, landmarks } from '../mission/landmarks';
 import { VoiceBank } from '../audio/VoiceBank';
-import { voiceKey, type VoiceLine } from '../audio/voiceLines';
+import { unvoicedLine, voiceKey, type VoiceLine } from '../audio/voiceLines';
 import { MenuVoice, type MenuContext } from '../audio/menuLines';
 import { battleLevel, battleMic, radioBlastGain, radioGunfire } from '../audio/radioBattle';
 import type { Speaker } from '../mission/missionTypes';
+import type { RadioLine } from '../mission/Radio';
 import { killCamPose } from '../render/killCam';
 import { toggleHold } from '../units/teamOrders';
 import {
@@ -218,6 +219,8 @@ export class Game {
   private menuContext: MenuContext = {};
   /** Whose recorded line is on air (the fight around Ridgeback comes through theirs). */
   private voiceSpeaker: Speaker | null = null;
+  /** The radio line whose clip was last started (a line keyed off-play is voiced on deploy). */
+  private voicedLine: RadioLine | null = null;
   private readonly battleRng = createRng(2911);
   private voicesPreloading = false;
   /** Saved when each phase starts (M11 Phase A), with the run's log up to then. */
@@ -1234,6 +1237,7 @@ export class Game {
       if (radio.current?.text !== text || !this.flow.playing) return; // the line already ended
       const speech = this.audio.playVoice(b, OUTSIDE_NET.has(speaker));
       if (speech > 0) radio.holdFor(speech + CONFIG.voice.tail);
+      this.voicedLine = radio.current;
       this.voiceSpeaker = speaker;
       const mic = this.micOf(speaker);
       if (mic) {
@@ -1392,6 +1396,11 @@ export class Game {
     this.audio.menuBed = state !== 'playing' && state !== 'boot' && state !== 'intro';
     // Menus cut the radio voice (the subtitle resumes); any screen change cuts a menu line.
     if (state !== 'playing' || changed) this.audio.stopVoice();
+    // The mission's first line goes on air when the run is set up (behind the menus): voice it now.
+    if (changed && state === 'playing') {
+      const line = unvoicedLine(this.host.radio.current, this.voicedLine);
+      if (line) this.radioVoice(true, line.speaker, line.text);
+    }
     if (changed && state !== 'playing' && state !== 'boot') {
       this.audio.play('uiScreen');
       const line = this.menuVoice.lineFor(state, this.menuContext, performance.now() / 1000);

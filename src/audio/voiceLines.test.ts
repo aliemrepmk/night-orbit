@@ -3,7 +3,14 @@ import { HOST_LINES } from '../mission/MissionHost';
 import { POOLS } from '../mission/lines';
 import { buildMission } from '../mission/missionDef';
 import { rollTwists } from '../mission/twists';
-import { allVoiceLines, deliveryOf, sampleLines, voiceKey, voicePrompt } from './voiceLines';
+import {
+  allVoiceLines,
+  deliveryOf,
+  sampleLines,
+  unvoicedLine,
+  voiceKey,
+  voicePrompt,
+} from './voiceLines';
 
 describe('voice lines (M11 Phase F)', () => {
   const lines = allVoiceLines();
@@ -77,5 +84,24 @@ describe('voicePrompt (delivery tags for eleven_v3)', () => {
   it('no tags (an older model): the plain line', () => {
     expect(voicePrompt({ speaker: 'FCO', text: 'Flares!' }, undefined)).toBe('Flares!');
     expect(voicePrompt({ speaker: 'FCO', text: 'Flares!' }, { calm: '[calm]' })).toBe('Flares!');
+  });
+});
+
+describe('unvoicedLine (regression: the first FCO line was never voiced)', () => {
+  const first = {
+    speaker: 'FCO' as const,
+    text: 'Lantern, FCO. Ridgeback is at the OP, four strobes. Let us run the checks.',
+  };
+  it('a line keyed before play started gets its voice when play starts', () => {
+    expect(unvoicedLine(first, null)).toBe(first);
+  });
+  it('a line already voiced (cut by a pause) is not said again on resume', () => {
+    expect(unvoicedLine(first, first)).toBeNull();
+  });
+  it('a new line with the same words is a new line', () => {
+    expect(unvoicedLine({ ...first }, first)).not.toBeNull();
+  });
+  it('nothing on air: nothing to say', () => {
+    expect(unvoicedLine(null, first)).toBeNull();
   });
 });
