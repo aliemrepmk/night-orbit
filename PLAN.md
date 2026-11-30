@@ -1341,7 +1341,47 @@ that passes `npm run check` and is checked in Chrome.
 Ridgeback, asking for a callout, playing the village around civilians and watching both kill
 cams all work and feel right, and the radio speaks.
 
-**Total estimate:** about 3–4 weeks of focused part-time work. M11 adds about 6–8 days.
+### M12 — Training course (added 2026-11-30, user request) — planned
+
+**Goal:** a training mode that shows every feature and key, one lesson at a time. Decisions
+the user made (2026-11-30) are marked ⚑.
+
+- **Entry.** A `[2] TRAINING` soft key on the title opens a **lesson list** (⚑ nine separate
+  lessons, any one can be picked and replayed). Each row shows not started / done / best time;
+  progress is saved in localStorage. ⚑ The mission's own calibration stays as it is.
+- **Where.** The real Varesh map, the open fields area, at night with the normal sensor feed,
+  HUD and audio.
+- **How a lesson runs.** The same phase/step engine as the mission (`Phase`/`Step`): the FCO
+  gives one instruction at a time, the objective line says what to do, and each step waits
+  for the player to do it (no timeout, the hint repeats). **No failure:** hitting a friendly or
+  a civilian stops the drill, the FCO says why, and the drill restarts. ESC: RESTART LESSON,
+  LESSON LIST, QUIT. No grade or stats.
+- **Lessons** (about 2–4 min each):
+  1. **Sensor:** mouse slew (and right-drag), find the strobes, F through the three modes, the
+     zoom per weapon.
+  2. **25 mm:** hold-to-fire on standing targets, then a walking group; ammo and reload.
+  3. **40 mm and lead:** aim ahead of runners (shell flight time).
+  4. **105 mm and vehicles:** a technical and an APC; the long reload; Q / wheel cycling.
+  5. **Friend, foe, civilian:** strobes, the cooler unarmed civilians, the marked clinic, the
+     danger-close warning.
+  6. **Ridgeback:** R hold / move, C callout, then kill the called threat.
+  7. **Air support:** T gun run (aim, wheel to turn, LMB to call), the bomb, V kill cam.
+  8. **Gunship threats:** a scripted missile launch, the warning, X flares; hull, engines and
+     the flare count.
+  9. **Final exercise:** a short mixed fight covering Ridgeback; ends on an ON STATION card
+     that points to BEGIN MISSION.
+- **Built as:** `trainingDef.ts` (lessons as data), new game-raised conditions (shot / kill by
+  weapon and tag, order given, callout, strike called, flare, kill cam held, friendly or
+  civilian hit), drill actions (tagged standing / walking groups, a missile launch, a drill
+  reset), `trainingProgress.ts` (the saved lesson list), and a `training` screen and lesson
+  page in `ScreenFlow`. ⚑ **Voiced:** about 80 new lines (~6–7k characters) in the same
+  voices; the user runs `npm run voice`; text + blip until then.
+
+🧪 **Tests:** every lesson completes with a scripted player; a friendly or civilian hit resets
+the drill without failing it; progress saves and loads; every training line has a voice key.
+✅ **Done when:** the user's play test of all nine lessons passes. Estimate: 4–6 days.
+
+**Total estimate:** about 3–4 weeks of focused part-time work. M11 adds about 6–8 days. M12 adds about 4–6 days.
 
 ---
 

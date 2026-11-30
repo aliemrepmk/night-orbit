@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-29 (M11, menu audio)_
+_Last updated: 2026-11-30 (M12 training course planned)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -648,21 +648,24 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
-2. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
+1. **M12 — training course** (planned 2026-11-30, PLAN.md §10 M12): nine replayable lessons from
+   a TRAINING key on the title; the mission calibration stays; voiced (the user records ~80
+   lines with `npm run voice`). Next: build it.
+2. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
+3. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
    carry gunfire under fire, and blasts near them overload the mic. Levels in `CONFIG.radioBattle`.
-3. **Open design questions for the user** (decide before tuning further):
+4. **Open design questions for the user** (decide before tuning further):
    - Shorten the sawmill ending? It comes up 80 % of the time (extraction mix 45/35/20 in
      `twists.ts EXTRACTION_CHANCE`) and is the longest phase (~5–6 min).
    - Make `holdTheLine` more common (shorter runs)?
    - Add an optional EASY difficulty? The rookie bot wins only 4/30 (overrun in the vehicles phase,
      or the gunship lost to missiles).
-4. **CI housekeeping:** GitHub warns the actions in `ci.yml` target Node 20 (deprecated; forced to
+5. **CI housekeeping:** GitHub warns the actions in `ci.yml` target Node 20 (deprecated; forced to
    Node 24 for now). Bump `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact`
    and `actions/deploy-pages` to their next majors once released (check the versions first).
-5. **Not yet tested by anyone:** Firefox and Safari, a trackpad, a narrow window (the screens'
+6. **Not yet tested by anyone:** Firefox and Safari, a trackpad, a narrow window (the screens'
    columns should stack), a real mid-range laptop's FPS (use F1 and RENDER RESOLUTION).
-6. **Backlog** (PLAN.md §14): endless survival mode; stretch ideas (gamepad, a full-run replay).
+7. **Backlog** (PLAN.md §14): endless survival mode; stretch ideas (gamepad, a full-run replay).
 
 ---
 
