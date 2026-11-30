@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-30 (M12 training course planned)_
+_Last updated: 2026-11-30 (M12 training course built; waiting for the user's play test)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -28,15 +28,16 @@ every session.
 | **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                       |
 | **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                        |
 | **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; committed, not pushed |
+| **M12** Training course                 | 🔨 Built 2026-11-30 (9 lessons, Chrome-checked); 81 new lines to record; play test (§3.0c) pending      |
 
-**Automated checks (last run):** `npm run check` all green (typecheck, lint, **762 tests in 91 files**, plus the
+**Automated checks (last run):** `npm run check` all green (typecheck, lint, **808 tests in 94 files**, plus the
 balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈837 kB JS, 235 kB gzipped; voice clips 5.7 MB, fetched after the first click; fonts ≈30 kB
 woff2 per page load, latin only). GitHub Actions (`.github/workflows/ci.yml`) runs check + build on every push and
 PR, and deploys every green push to `main` to GitHub Pages.
 
 **Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (signed off 2026-11-29), the voice clips and the menu audio are committed locally and not pushed yet.** The user pushes manually. Commit-message rules are in `CLAUDE.md`.
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (signed off 2026-11-29), the voice clips, the menu audio and M12 (training) are committed locally and not pushed yet.** The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -226,6 +227,10 @@ src/
     balance.test.ts        M10: `npm run balance`: the gunner bot over many seeds → length, damage
     checkpoint.ts (+test)  M11: capture / apply a phase-start checkpoint; grade step per retry
     callout.ts (+test)     M11: the FCO's `C` callout: pick the threat, clock bearing, wording
+    trainingDef.ts (+test) M12: the nine training lessons (drills = phases), the flags the game
+                           raises for player actions, the FCO's drill-reset lines; headless test
+                           plays every lesson to the end
+    trainingProgress.ts (+test) M12: the saved lesson list (best time per lesson), never throws
   debug/
     cheats.ts (+test)      dev cheats: G god, N skip phase, K kill all, [ ] time scale; ?phase=
     mapOverlay.ts (+test)  overlay shapes from MapData; placer format; F3 zone-tour order
@@ -304,6 +309,22 @@ starts at that phase. F1 also shows the mission phase/step and active cheats.
 ---
 
 ## 3. Manual checklists
+
+### 3.0c M12 play test (pending): "every lesson teaches its keys, can't soft-lock, and a mistake resets the drill with a reason"
+
+First run `npm run voice` (81 new lines, ≈5,600 characters of text, ≈8,300 with the delivery tags).
+Then `npm run dev` → title → `[2] TRAINING`:
+
+- [ ] The lesson list shows nine lessons; ↑↓ / mouse shows each one's details; `1`–`9` or ENTER starts one.
+- [ ] Each lesson's FCO lines are voiced and the objective line says what to do; a hint repeats if you wait.
+- [ ] Lesson 1: crosshair on the strobes, `F` ×3, `H`. Lesson 2–4: each gun, the technical and APC, `Q`/wheel.
+- [ ] Lesson 5: clinic marked, villagers on the streets; kill the west-street group without hitting them.
+- [ ] Lesson 6: `R` holds, `R` moves, `C` calls a target. Lesson 7: `T`, wheel, click, `V`; then the bomb.
+- [ ] Lesson 8: missile tone → `X`; then the AA gun. Lesson 9: Ridgeback reaches the bridge.
+- [ ] Hit Ridgeback or a villager on purpose: "Check fire…", the drill restarts, the lesson doesn't fail.
+- [ ] Finishing shows LESSON n COMPLETE with the time; reload the page: the ✓ times stay.
+- [ ] HOLD in a lesson offers RESTART LESSON and LESSON LIST; ESC on the list goes back to the title,
+      and BEGIN MISSION still starts the normal mission with its calibration.
 
 ### 3.0b M11 play test (✅ passed, user, 2026-11-29): "retrying, ordering Ridgeback, the callout, the villagers and the kill cam all work and feel right"
 
@@ -648,10 +669,10 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M12 — training course** (planned 2026-11-30, PLAN.md §10 M12): nine replayable lessons from
-   a TRAINING key on the title; the mission calibration stays; voiced (the user records ~80
-   lines with `npm run voice`). Next: build it.
-2. **Push** the local commits (M11, voice-over, menu audio); Pages redeploys with the clips.
+1. **M12 — training course: the user's play test** (§3.0c). Built and Chrome-checked 2026-11-30.
+   First record the 81 new lines with `npm run voice` (≈8,300 characters with tags); text + blip
+   until then.
+2. **Push** the local commits (M11, voice-over, menu audio, M12); Pages redeploys with the clips.
 3. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
    carry gunfire under fire, and blasts near them overload the mic. Levels in `CONFIG.radioBattle`.
 4. **Open design questions for the user** (decide before tuning further):
@@ -1113,6 +1134,25 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     its clip, so "Lantern, FCO. Ridgeback is at the OP…" stayed text-only on every run. Now the line
     on air is voiced when play starts if it never was (`unvoicedLine`, by line identity, so a line a
     pause cut is not said again). Chrome: deploy → the 5.4 s clip plays; pause/resume → no replay.
+
+---
+
+98. **Training course (M12, user request, 2026-11-30).** Nine lessons from a TRAINING key on the
+    title, each a small `MissionDef` (`trainingDef.ts`) played by the same runner and host as the
+    mission; a lesson's phases are its drills. ⚑ Separate replayable lessons; ⚑ the mission's
+    calibration unchanged; ⚑ voiced. Training never fails: Ridgeback is invulnerable, and a
+    mistake (friendly fire, a villager, the clinic, the gunship lost) rebuilds the run at the start
+    of the current drill on the next step, with an urgent FCO line saying why (`FAULT_LINES`); the
+    lesson clock keeps running. Player actions become mission flags (`order:hold`, `aim:gunrun`,
+    `killcam`, `mode:nv`, `fired:40`, `decoyed`, …), and every step waiting on one repeats a hint
+    (a test enforces it). The host keeps queued lines across drills in training (the mission drops
+    them on a new phase). New script pieces: `enemiesBelow(n)` and `launchMissile(at)` (tops the
+    flares up to 2 first). Progress (best time per lesson) in localStorage
+    (`nightOrbit.training`). Chrome: lesson 1 finished with real keys (0:40, saved, list shows
+    LESSON 1 COMPLETE and selects lesson 2); a 105 on Ridgeback in lesson 2 reset the drill with
+    all four alive; lesson 8's missile was flared and the AA drill began; HOLD → LESSON LIST →
+    ESC → BEGIN MISSION ran the normal calibration. The lesson 8 missile now waits 11 s, so the
+    launch call doesn't cut the FCO's explanation.
 
 ---
 

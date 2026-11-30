@@ -1341,10 +1341,16 @@ that passes `npm run check` and is checked in Chrome.
 Ridgeback, asking for a callout, playing the village around civilians and watching both kill
 cams all work and feel right, and the radio speaks.
 
-### M12 — Training course (added 2026-11-30, user request) — planned
+### M12 — Training course (added 2026-11-30, user request) — built, play test pending
 
 **Goal:** a training mode that shows every feature and key, one lesson at a time. Decisions
 the user made (2026-11-30) are marked ⚑.
+
+- **As built (2026-11-30):** as below. Ridgeback is invulnerable in a lesson; a mistake rebuilds
+  the run at the start of the current drill (each drill is a phase), the lesson clock keeps
+  running. Lessons 2–4, 6–8 play around the farm and the crossroads, lesson 5 on the village
+  square, 1 and 9 from the OP. 81 new voice lines (lessons, drill resets, three lesson-list
+  lines). Details: STATUS.md §5, 98.
 
 - **Entry.** A `[2] TRAINING` soft key on the title opens a **lesson list** (⚑ nine separate
   lessons, any one can be picked and replayed). Each row shows not started / done / best time;
