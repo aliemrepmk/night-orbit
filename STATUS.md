@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-11-30 (M12 training course built and its 81 clips recorded; waiting for the user's play test)_
+_Last updated: 2026-12-02 (M12: Ridgeback holds fire in the weapon lessons; waiting for the user's re-test)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -30,7 +30,7 @@ every session.
 | **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; committed, not pushed |
 | **M12** Training course                 | 🔨 Built 2026-11-30 (9 lessons, Chrome-checked); 81 clips recorded; play test (§3.0c) pending      |
 
-**Automated checks (last run):** `npm run check` all green (typecheck, lint, **808 tests in 94 files**, plus the
+**Automated checks (last run):** `npm run check` all green (typecheck, lint, **810 tests in 94 files**, plus the
 balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈837 kB JS, 235 kB gzipped; voice clips 5.7 MB, fetched after the first click; fonts ≈30 kB
 woff2 per page load, latin only). GitHub Actions (`.github/workflows/ci.yml`) runs check + build on every push and
 PR, and deploys every green push to `main` to GitHub Pages.
@@ -1151,6 +1151,10 @@ Write findings in §6 below (or tell Claude at the start of the next session).
     all four alive; lesson 8's missile was flared and the AA drill began; HOLD → LESSON LIST →
     ESC → BEGIN MISSION ran the normal calibration. The lesson 8 missile now waits 11 s, so the
     launch call doesn't cut the FCO's explanation.
+99. **Ridgeback holds fire in training (play test, 2026-12-02).** In lessons 2–3 Ridgeback shot the
+    targets before the player could try the gun. `MissionDef.teamHoldsFire` (set by the lesson
+    helper) turns on `UnitManager.holdFire`; only lessons 6 (Working with Ridgeback) and 9 (Final
+    exercise) let them shoot. The real mission is unchanged.
 
 ---
 
@@ -1235,6 +1239,7 @@ _(Fill in after testing.)_
 | 2026-11-29 | Menu audio + all 246 clips (user) | "Everything seems good" | Clips committed |
 | 2026-11-29 | Intro page + military self-test sound (user) | "Seems and sounds good" | None |
 | 2026-11-30 | `npm run voice` for M12 (user) | 81 training clips recorded; `voice:dry` reports 0 missing of 327 | Clips committed |
+| 2026-12-02 | M12 lessons (user) | "Training seems good", but in lessons 1–3 Ridgeback killed the enemies before the player could test the weapons | Ridgeback holds fire in every lesson but 6 and 9 (decision 99) |
 
 ## 7. How to resume in a new session
 
