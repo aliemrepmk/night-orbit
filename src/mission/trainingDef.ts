@@ -52,6 +52,16 @@ export interface Lesson {
   readonly lookAway?: Vec2;
 }
 
+/**
+ * `teamFires`: Ridgeback shoots back as in the mission. Only the lessons about working with
+ * them; everywhere else they hold fire, or they kill the player's targets before the player
+ * has tried the weapon (play test, 2026-12-02).
+ */
+interface LessonOptions {
+  readonly lookAway?: Vec2;
+  readonly teamFires?: boolean;
+}
+
 /** A hint the FCO repeats while the step waits. */
 const hint = (text: string, speaker: Speaker = 'FCO') => ({
   every: CONFIG.training.remindSeconds,
@@ -73,14 +83,14 @@ const lesson = (
   summary: string,
   keys: string[],
   phases: Phase[],
-  lookAway?: Vec2,
+  { lookAway, teamFires = false }: LessonOptions = {},
 ): Lesson => ({
   id: `lesson${n}`,
   number: n,
   title,
   summary,
   keys,
-  def: { id: `training${n}`, phases },
+  def: { id: `training${n}`, phases, teamHoldsFire: !teamFires },
   ...(lookAway ? { lookAway } : {}),
 });
 
@@ -180,7 +190,7 @@ export const LESSONS: readonly Lesson[] = [
         ],
       ),
     ],
-    CONFIG.mission.calibrationLookAway,
+    { lookAway: CONFIG.mission.calibrationLookAway },
   ),
 
   lesson(
@@ -517,6 +527,7 @@ export const LESSONS: readonly Lesson[] = [
         ],
       ),
     ],
+    { teamFires: true },
   ),
 
   lesson(
@@ -742,6 +753,7 @@ export const LESSONS: readonly Lesson[] = [
         ],
       ),
     ],
+    { teamFires: true },
   ),
 ];
 

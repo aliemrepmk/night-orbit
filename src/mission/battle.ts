@@ -130,6 +130,7 @@ export function createBattle(
     training: lesson !== null,
   });
   if (lesson) units.team.invulnerable = true;
+  units.holdFire = mission.teamHoldsFire === true;
   const stats = new MissionStats(bus);
   // The fuel depot's tanks: every impact near them hurts them (fresh each run).
   const depot = new Explosives(w.world.explosives);

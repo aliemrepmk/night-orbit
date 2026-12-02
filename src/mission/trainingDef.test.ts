@@ -132,6 +132,16 @@ describe('the training course (M12)', () => {
       expect(g.host.mission.status).toBe('complete');
     });
 
+  it('Ridgeback holds fire except in the lessons about working with them (6 and 9)', () => {
+    const fires = LESSONS.filter((l) => !l.def.teamHoldsFire).map((l) => l.number);
+    expect(fires).toEqual([6, 9]);
+    const held = headlessGame(world, undefined, LESSONS[1].def);
+    expect(held.units.holdFire).toBe(true);
+    const fight = headlessGame(world, undefined, LESSONS[5].def);
+    expect(fight.units.holdFire).toBe(false);
+    expect(headlessGame(world).units.holdFire).toBe(false);
+  });
+
   it('a lesson can’t wear Ridgeback down, and dead villagers never fail it', () => {
     const g = headlessGame(world, undefined, LESSONS[4].def);
     g.host.start(LESSONS[4].def.phases[0].id);

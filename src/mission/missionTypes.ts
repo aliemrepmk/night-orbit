@@ -143,4 +143,6 @@ export interface Phase {
 export interface MissionDef {
   readonly id: string;
   readonly phases: readonly Phase[];
+  /** Ridgeback never shoots (training lessons whose targets are the player's to kill). */
+  readonly teamHoldsFire?: boolean;
 }

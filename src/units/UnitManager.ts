@@ -115,6 +115,8 @@ export class UnitManager {
   /** Villagers (M11 Phase D): created here, walked by `Civilians`. Unused slots are "indoors". */
   readonly civilians: Infantry[] = [];
   readonly team: TeamHealth;
+  /** Ridgeback never shoots (M12 training: the player's targets are left for the player). */
+  holdFire = false;
   readonly squad: Squad;
   readonly tracers: GroundTracer[] = [];
   /** Non-infantry targets (vehicles) that blasts can hit. */
@@ -422,7 +424,7 @@ export class UnitManager {
 
     const rb = this.cfg.ridgeback;
     f.fireTimer -= dt;
-    if (this.squad.moving || f.fireTimer > 0) return;
+    if (this.holdFire || this.squad.moving || f.fireTimer > 0) return;
     f.fireTimer = range(this.rng, rb.fireIntervalMin, rb.fireIntervalMax);
     const target = this.grid.nearest(
       f.position.x,

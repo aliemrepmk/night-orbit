@@ -153,6 +153,23 @@ describe('UnitManager', () => {
     expect(units.tracers.some((t) => t.side === 'friendly')).toBe(true);
   });
 
+  it('Ridgeback holds fire when told to: enemies in range live, no friendly tracers (M12 lessons)', () => {
+    const short: UnitsConfig = { ...CONFIG, ridgeback: { ...CONFIG.ridgeback, holdTime: 1e9 } };
+    const bus = new EventBus<GameEvents>();
+    const units = new UnitManager(flat, bus, createRng(4), [ROUTE[0], { x: 0, z: -1 }], {
+      cfg: short,
+    });
+    units.holdFire = true;
+    const kills: string[] = [];
+    bus.on('unitKilled', (e) => kills.push(e.by));
+    step(units, 1);
+    for (let i = 0; i < 6; i++) units.spawnEnemy(INFANTRY.rifleman, 150, i * 4);
+    step(units, 60);
+    expect(kills).toEqual([]);
+    expect(units.aliveEnemies).toBe(6);
+    expect(units.tracers.some((t) => t.side === 'friendly')).toBe(false);
+  });
+
   it('keeps soldiers apart (separation) instead of stacking on one spot', () => {
     const { units } = rig();
     const group = Array.from({ length: 8 }, () => units.spawnEnemy(INFANTRY.rifleman, 300, 300)!);
