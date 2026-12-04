@@ -1,6 +1,6 @@
 # NIGHT ORBIT — Project Status & Handoff
 
-_Last updated: 2026-12-02 (M12: Ridgeback holds fire in the weapon lessons; waiting for the user's re-test)_
+_Last updated: 2026-12-04 (M12: Ridgeback holds fire in the weapon lessons; waiting for the user's re-test, then sign-off)_
 
 This file says **where the project is right now**, **what needs testing**, and **what comes next**.
 The full design and milestone list are in [`PLAN.md`](PLAN.md). Update this file at the end of
@@ -27,8 +27,8 @@ every session.
 | **M9** Audio                            | ✅ Signed off (listen test passed, user, 2026-11-27)                                                    |
 | **M10** Polish, balance & performance   | ✅ Signed off (play test passed, user, 2026-11-28); live on Pages                                       |
 | **M10+** Mission-systems UI             | ✅ Signed off (UI test passed, user, 2026-11-27)                                                        |
-| **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; committed, not pushed |
-| **M12** Training course                 | 🔨 Built 2026-11-30 (9 lessons, Chrome-checked); 81 clips recorded; play test (§3.0c) pending      |
+| **M11** Mission depth & presentation    | ✅ Signed off (play test passed, user, 2026-11-29); 246 voice clips + menu audio; pushed (live)     |
+| **M12** Training course                 | 🔨 Built; 81 clips recorded; play test 2026-12-02: "seems good", hold-fire fix; re-test pending  |
 
 **Automated checks (last run):** `npm run check` all green (typecheck, lint, **810 tests in 94 files**, plus the
 balance and voice-generator tests skipped unless `npm run balance` / `npm run voice`). `npm run build` works (≈837 kB JS, 235 kB gzipped; voice clips 5.7 MB, fetched after the first click; fonts ≈30 kB
@@ -37,7 +37,7 @@ PR, and deploys every green push to `main` to GitHub Pages.
 
 **Live:** https://aliemrepmk.github.io/night-orbit/ (deployed 2026-11-27; MIT licence; README with screenshots).
 
-**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). The live site runs the M10 game. **M11 (signed off 2026-11-29), the voice clips, the menu audio and M12 (training) are committed locally and not pushed yet.** The user pushes manually. Commit-message rules are in `CLAUDE.md`.
+**Git:** `https://github.com/aliemrepmk/night-orbit` (`main`). Pushed up to `277d4dd` (M11, voice clips, menu audio), so the live site runs M11. **M12 (training: 8 commits, `b83c795`…`8ae1b71`) is committed locally and not pushed yet.** The user pushes manually. Commit-message rules are in `CLAUDE.md`.
 
 **Visual verification:** M1, M2 and NV signed off by the user on 2026-11-03. M3 checked by Claude
 in Chrome (all three guns fired, tracers, impacts, burning wreck, both polarities; GPU ~7–8 ms,
@@ -668,9 +668,13 @@ Write findings in §6 below (or tell Claude at the start of the next session).
 
 ## 4. Next steps
 
-1. **M12 — training course: the user's play test** (§3.0c). Built and Chrome-checked 2026-11-30.
-   The 81 lesson clips are recorded and committed (327 clips in all).
-2. **Push** the local commits (M11, voice-over, menu audio, M12); Pages redeploys with the clips.
+1. **M12 — training course: the user's re-test** (§3.0c). Built 2026-11-30; 81 lesson clips
+   recorded (327 in all). First play test 2026-12-02: "Training seems good", but Ridgeback killed
+   the targets in lessons 1–3; fixed (decision 99: Ridgeback holds fire in every lesson but 6
+   and 9). Re-test lessons 2–3; watch whether lessons 5, 7 and 8 now drag without Ridgeback's
+   help (if so, trim their enemy counts). On the user's OK: mark M12 ✅ in STATUS §1 and the PLAN
+   heading, run `npm run build` and log the size (voice folder is now 8.6 MB).
+2. **Push** the 8 local M12 commits; Pages redeploys with the training clips.
 3. **Listen test: radio battle sounds** (2026-11-29): Ridgeback's lines (and Kestrel 6's at the LZ)
    carry gunfire under fire, and blasts near them overload the mic. Levels in `CONFIG.radioBattle`.
 4. **Open design questions for the user** (decide before tuning further):
@@ -1245,9 +1249,9 @@ _(Fill in after testing.)_
 
 Start Claude Code in this folder and say something like:
 
-> "Read STATUS.md and PLAN.md. Let's continue: M11 play-test feedback (§3.0b), and the voice-over (§4)."
+> "Read STATUS.md and PLAN.md. Let's continue: M12 training re-test feedback (§4 step 1)."
 
-The game is live at https://aliemrepmk.github.io/night-orbit/; every green push to `main`
+The game is live at https://aliemrepmk.github.io/night-orbit/ (M11); every green push to `main`
 redeploys it. Work the usual way (CLAUDE.md, and §5 for decisions): implement, test in Chrome,
 one-line commits that each pass `npm run check`, update this file, and let the user push.
 
