@@ -12,7 +12,7 @@ mouse and keyboard, headphones recommended
 ![White-hot thermal view over the village: a 40 mm round lands in the street](docs/screenshots/white-hot-village.jpg)
 
 Built with **TypeScript**, **three.js** and **Vite**. Everything you see and hear is generated in
-code: no models, textures or audio files are loaded.
+code: no models or textures are loaded, and the only audio files are the recorded crew voices.
 
 ---
 
@@ -94,6 +94,11 @@ lift them out. You keep them alive until it does.
 2. **Clear ahead of the team** as they walk, and break up attacks before they reach them. Ridgeback
    fights back, and slowly recovers when nobody is shooting at them.
 3. **Pick the right gun.** Shells take time to fly. Lead moving targets, and mind the blast radius.
+
+New to it? **`[2] TRAINING`** on the title opens nine short voiced lessons, one per feature: the
+sensor, each gun, vehicles, friend/foe/civilian, working with Ridgeback, air support, missiles and
+AA, and a final exercise. A mistake never fails a lesson; the FCO says what went wrong and the
+drill starts again. Your best time for each lesson is saved in the browser.
 
 ### Weapons
 
